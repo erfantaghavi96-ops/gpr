@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- iOS PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="انبار GPR">
+    <meta name="theme-color" content="#0f172a">
+    
+    <title>انبارداری و تولید محتوا GPR Online (نسخه آیفون)</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Vazirmatn Persian Font -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        input, textarea, select {
+            user-select: text;
+        }
+        body {
+            font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f8fafc;
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+            padding-top: env(safe-area-inset-top);
+        }
+        .ios-glass {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .ios-glass-dark {
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .nav-item.active {
+            color: #2563eb;
+            font-weight: 800;
+        }
+        .nav-item.active i {
+            transform: scale(1.15);
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+
+    <!-- Top Navigation Header -->
+    <header class="ios-glass-dark text-white sticky top-0 z-40 border-b border-slate-800 shadow-md">
+        <div class="max-w-lg mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2.5 space-x-reverse">
+                <div class="bg-blue-600 w-9 h-9 rounded-xl flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-boxes-packing text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm leading-snug">دستیار انبار GPR</h1>
+                    <p class="text-[10px] text-slate-400">مدیریت ورود/خروجی و محتوا</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2 space-x-reverse">
+                <span class="text-[10px] bg-blue-900/60 border border-blue-700/50 text-blue-300 px-2.5 py-1 rounded-full font-mono">
+                    gpronline.ir
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-lg mx-auto px-4 pt-4">
+
+        <!-- Editing Alert Notice (When editing an existing record) -->
+        <div id="editingBanner" class="hidden bg-amber-500 text-white p-3 rounded-2xl mb-4 shadow-md flex justify-between items-center text-xs font-bold">
+            <div class="flex items-center space-x-2 space-x-reverse">
+                <i class="fa-solid fa-pen-to-square text-base"></i>
+                <span>در حال ویرایش فاکتور: <span id="editingRecordTitle" class="font-mono"></span></span>
+            </div>
+            <button onclick="cancelEditing()" class="bg-amber-700 hover:bg-amber-800 text-white px-2.5 py-1 rounded-lg text-[11px]">
+                انصراف
+            </button>
+        </div>
+
+        <!-- TAB 1: INVOICED SHIPMENTS (WITH CAMERA / PHOTO) -->
+        <section id="sec-invoiced" class="space-y-4">
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-sm">
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="bg-white/20 p-2.5 rounded-xl">
+                        <i class="fa-solid fa-camera text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-sm">ثبت بار ورودی با فاکتور / حواله</h2>
+                        <p class="text-xs text-emerald-100 mt-0.5">عکس‌برداری مستقیم با دوربین آیفون</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3.5">
+                <form id="invoicedForm" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">شماره فاکتور / حواله ورود *</label>
+                        <input type="text" id="invNo" placeholder="مثال: فاکتور ۱۴۰۳/۴۰۵" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" required>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">تامین‌کننده / باربری *</label>
+                            <input type="text" id="invSupplier" placeholder="مثال: کروز / باربری وطن" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">برند (از ۵۰ برند) *</label>
+                            <input type="text" id="invBrand" placeholder="مثال: ایساکو / سایپا" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none" required>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">تعداد بسته / کارتن</label>
+                        <input type="number" id="invPackages" placeholder="مثال: ۱۰" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">توضیحات یا مغایرت احتمالی</label>
+                        <textarea id="invDiscrepancy" rows="2" placeholder="اگر جنس کسر یا آسیب‌دیده بود اینجا قید کنید..." class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                    </div>
+                </form>
+
+                <!-- Camera / Gallery Input -->
+                <div class="pt-2">
+                    <label class="block text-xs font-semibold text-slate-700 mb-2">تصویر فاکتور کاغذی یا حواله:</label>
+                    
+                    <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelect(event)">
+                    <input type="file" id="galleryInput" accept="image/*,application/pdf" class="hidden" onchange="handleFileSelect(event)">
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="document.getElementById('cameraInput').click()" class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-3 rounded-xl flex items-center justify-center font-bold text-xs space-x-1.5 space-x-reverse hover:bg-emerald-100 transition">
+                            <i class="fa-solid fa-camera text-base text-emerald-600"></i>
+                            <span>دوربین آیفون</span>
+                        </button>
+                        <button type="button" onclick="document.getElementById('galleryInput').click()" class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl flex items-center justify-center font-bold text-xs space-x-1.5 space-x-reverse hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-images text-base text-blue-500"></i>
+                            <span>انتخاب از گالری</span>
+                        </button>
+                    </div>
+
+                    <div id="filePreviewContainer" class="hidden mt-3 p-2 bg-slate-50 border border-slate-200 rounded-xl flex-col items-center relative">
+                        <button onclick="removeSelectedImage()" class="absolute top-2 left-2 bg-rose-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs shadow">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <img id="imgPreview" class="max-h-48 rounded-lg shadow-sm border border-slate-200 mb-2 object-cover" src="" alt="پیش‌نمایش">
+                        <span id="fileNameBadge" class="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md"></span>
+                    </div>
+                </div>
+
+                <button type="button" id="btnSaveInvoiced" onclick="saveInvoicedShipment()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition flex items-center justify-center text-xs space-x-2 space-x-reverse">
+                    <i class="fa-solid fa-check-double text-sm"></i>
+                    <span id="btnSaveInvoicedText">ثبت فاکتور و ارسال گزارش</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 2: MANUAL ENTRY (NO INVOICE - INBOUND) -->
+        <section id="sec-inbound" class="hidden space-y-4">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-600 text-white p-4 rounded-2xl shadow-sm">
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="bg-white/20 p-2.5 rounded-xl">
+                        <i class="fa-solid fa-truck-ramp-box text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-sm">ثبت بار ورودی بدون فاکتور</h2>
+                        <p class="text-xs text-amber-100 mt-0.5">ثبت اقلام دستی جهت صدور فاکتور در حسابداری</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                <form id="noInvoiceForm" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">فرستنده / باربری / راننده *</label>
+                        <input type="text" id="supplierName" placeholder="مثال: باربری وطن / آقای حسینی" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">برند قطعات *</label>
+                            <input type="text" id="brandName" placeholder="مثال: کروز / بوش" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">شماره بارنامه/ماشین</label>
+                            <input type="text" id="waybillNo" placeholder="مثال: خاور ۹۹ ب ۱۲" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Items Section -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex justify-between items-center pb-2 border-b">
+                    <h3 class="font-bold text-xs text-slate-800 flex items-center">
+                        <i class="fa-solid fa-list-ul text-amber-500 ml-1.5"></i> اقلام محموله ورودی
+                    </h3>
+                    <span id="itemCountBadge" class="bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded-full font-bold">۰ کالا</span>
+                </div>
+
+                <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <input type="text" id="itemName" placeholder="نام قطعه (مثال: لنت جلو ۲۰۶)" class="w-full text-xs border border-slate-300 p-2.5 rounded-lg focus:outline-none">
+                    <div class="flex gap-2">
+                        <input type="number" id="itemQty" placeholder="تعداد" class="w-1/2 text-xs border border-slate-300 p-2.5 rounded-lg focus:outline-none">
+                        <select id="itemUnit" class="w-1/2 text-xs border border-slate-300 p-2.5 rounded-lg focus:outline-none">
+                            <option value="عدد">عدد</option>
+                            <option value="دست">دست</option>
+                            <option value="کارتن">کارتن</option>
+                            <option value="جفت">جفت</option>
+                            <option value="ست">ست</option>
+                        </select>
+                    </div>
+                    <button type="button" onclick="addItemToList('inbound')" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-3 rounded-lg text-xs transition flex justify-center items-center">
+                        <i class="fa-solid fa-plus ml-1"></i> افزودن کالا به ورودی
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto max-h-48 overflow-y-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-right text-xs">
+                        <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0">
+                            <tr>
+                                <th class="p-2">#</th>
+                                <th class="p-2">نام قطعه</th>
+                                <th class="p-2">تعداد</th>
+                                <th class="p-2 text-center">حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsTableBody" class="divide-y divide-slate-200">
+                            <tr><td colspan="4" class="text-center py-6 text-slate-400 text-[11px]">لیست اقلام ورودی خالی است.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                    <button onclick="shareViaiOS('no_invoice')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold p-3 rounded-xl text-xs flex items-center justify-center space-x-1 space-x-reverse shadow-sm">
+                        <i class="fa-solid fa-share-nodes text-sm"></i>
+                        <span>ارسال برای حسابداری</span>
+                    </button>
+                    <button onclick="saveAndExportExcel('no_invoice')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold p-3 rounded-xl text-xs flex items-center justify-center space-x-1 space-x-reverse shadow-sm">
+                        <i class="fa-solid fa-file-excel text-sm"></i>
+                        <span id="btnSaveNoInvText">ثبت و اکسل</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: OUTBOUND ENTRY (NO INVOICE) -->
+        <section id="sec-outbound" class="hidden space-y-4">
+            <div class="bg-gradient-to-r from-rose-600 to-red-700 text-white p-4 rounded-2xl shadow-sm">
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="bg-white/20 p-2.5 rounded-xl">
+                        <i class="fa-solid fa-truck-arrow-right text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-sm">ثبت خروج بار بدون فاکتور</h2>
+                        <p class="text-xs text-rose-100 mt-0.5">ثبت مسئول تحویل‌دهنده و تحویل‌گیرنده</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                <form id="outboundForm" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">تحویل‌گیرنده کالا *</label>
+                            <input type="text" id="receiverName" placeholder="مثال: آقای رضایی / پیک" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">تحویل‌دهنده (انبار) *</label>
+                            <input type="text" id="issuerName" placeholder="مثال: علی محمدی (خودم)" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" required>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">برند قطعات *</label>
+                            <input type="text" id="outboundBrand" placeholder="مثال: ایساکو / سایپا" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">دلیل / بابت خروج</label>
+                            <input type="text" id="outboundReason" placeholder="مثال: فروش امانی / ارسال با پیک" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none">
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Outbound Items Section -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex justify-between items-center pb-2 border-b">
+                    <h3 class="font-bold text-xs text-slate-800 flex items-center">
+                        <i class="fa-solid fa-boxes-packing text-rose-600 ml-1.5"></i> اقلام محموله خروجی
+                    </h3>
+                    <span id="outboundItemBadge" class="bg-rose-100 text-rose-800 text-[10px] px-2 py-0.5 rounded-full font-bold">۰ کالا</span>
+                </div>
+
+                <div class="space-y-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <input type="text" id="outItemName" placeholder="نام قطعه خروجی (مثال: دیسک و صفحه ۲۰۶)" class="w-full text-xs border border-slate-300 p-2.5 rounded-lg focus:outline-none">
+                    <div class="flex gap-2">
+                        <input type="number" id="outItemQty" placeholder="تعداد" class="w-1/2 text-xs border border-slate-300 p-2.5 rounded-lg focus:outline-none">
+                        <select id="outItemUnit" class="w-1/2 text-xs border border-slate-300 p-2.5 rounded-lg focus:outline-none">
+                            <option value="عدد">عدد</option>
+                            <option value="دست">دست</option>
+                            <option value="کارتن">کارتن</option>
+                            <option value="جفت">جفت</option>
+                            <option value="ست">ست</option>
+                        </select>
+                    </div>
+                    <button type="button" onclick="addItemToList('outbound')" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-3 rounded-lg text-xs transition flex justify-center items-center">
+                        <i class="fa-solid fa-plus ml-1"></i> افزودن کالا به خروجی
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto max-h-48 overflow-y-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-right text-xs">
+                        <thead class="bg-slate-100 text-slate-700 font-bold sticky top-0">
+                            <tr>
+                                <th class="p-2">#</th>
+                                <th class="p-2">نام قطعه</th>
+                                <th class="p-2">تعداد</th>
+                                <th class="p-2 text-center">حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="outboundItemsBody" class="divide-y divide-slate-200">
+                            <tr><td colspan="4" class="text-center py-6 text-slate-400 text-[11px]">لیست اقلام خروجی خالی است.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                    <button onclick="shareViaiOS('outbound')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold p-3 rounded-xl text-xs flex items-center justify-center space-x-1 space-x-reverse shadow-sm">
+                        <i class="fa-solid fa-share-nodes text-sm"></i>
+                        <span>ارسال گزارش خروج</span>
+                    </button>
+                    <button onclick="saveAndExportExcel('outbound')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold p-3 rounded-xl text-xs flex items-center justify-center space-x-1 space-x-reverse shadow-sm">
+                        <i class="fa-solid fa-file-excel text-sm"></i>
+                        <span id="btnSaveOutboundText">ثبت و اکسل</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: REPORTS & ANALYTICS -->
+        <section id="sec-reports" class="hidden space-y-4">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex justify-between items-center pb-2 border-b">
+                    <h2 class="font-bold text-sm text-slate-800">گزارش‌گیری جامع انبار</h2>
+                    <select id="reportRange" onchange="generateReport()" class="text-xs border border-slate-300 p-2 rounded-xl font-bold bg-slate-50 focus:outline-none">
+                        <option value="today">امروز</option>
+                        <option value="week">۷ روز گذشته (هفتگی)</option>
+                        <option value="month">۳۰ روز گذشته (ماهانه)</option>
+                        <option value="all">کل دوره</option>
+                    </select>
+                </div>
+
+                <!-- Stat Cards Grid -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="text-[11px] text-slate-500 font-semibold">کل تراکنش‌ها</span>
+                        <div id="statTotalShipments" class="text-xl font-bold text-slate-800 mt-0.5">۰</div>
+                    </div>
+                    <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+                        <span class="text-[11px] text-emerald-700 font-semibold">ورودی فاکتوردار</span>
+                        <div id="statInvoicedCount" class="text-xl font-bold text-emerald-600 mt-0.5">۰</div>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+                        <span class="text-[11px] text-amber-700 font-semibold">ورودی دستی</span>
+                        <div id="statNoInvoiceCount" class="text-xl font-bold text-amber-600 mt-0.5">۰</div>
+                    </div>
+                    <div class="bg-rose-50 p-3 rounded-xl border border-rose-200">
+                        <span class="text-[11px] text-rose-700 font-semibold">خروجی بدون فاکتور</span>
+                        <div id="statOutboundCount" class="text-xl font-bold text-rose-600 mt-0.5">۰</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                    <button onclick="shareReportSummary()" class="bg-slate-900 text-white font-bold p-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 space-x-reverse">
+                        <i class="fa-solid fa-paper-plane text-xs text-blue-400"></i>
+                        <span>ارسال خلاصه گزارش</span>
+                    </button>
+                    <button onclick="exportReportToExcel()" class="bg-emerald-600 text-white font-bold p-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 space-x-reverse">
+                        <i class="fa-solid fa-file-excel text-xs"></i>
+                        <span>دانلود اکسل گزارش</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Report List Table -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
+                <h3 class="font-bold text-xs text-slate-800 mb-3 pb-2 border-b">ریز ورودی‌ها و خروجی‌ها (برای جزئیات کلیک کنید)</h3>
+                <div id="reportListContainer" class="space-y-2">
+                    <!-- Dynamic Rows -->
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: AI SOCIAL CONTENT CREATOR -->
+        <section id="sec-content" class="hidden space-y-4">
+            <div class="bg-gradient-to-r from-purple-600 to-indigo-700 text-white p-4 rounded-2xl shadow-sm">
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="bg-white/20 p-2.5 rounded-xl">
+                        <i class="fa-solid fa-photo-film text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-sm">تولید محتوای تبلیغاتی انبار</h2>
+                        <p class="text-xs text-purple-100 mt-0.5">سناریوی فیلم‌برداری + کپشن اینستاگرام و تلگرام</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">برند بار جدید رسیده *</label>
+                    <input type="text" id="aiBrand" placeholder="مثال: دیناپارت / کروز / بوش" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">اقلام شاخص محموله *</label>
+                    <input type="text" id="aiItems" placeholder="مثال: لنت، شمع، سنسور اکسیژن" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ویژگی ویژه / پیشنهاد (اختیاری)</label>
+                    <input type="text" id="aiOffer" placeholder="مثال: ارسال به سراسر کشور / قیمت عمده" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                </div>
+
+                <button onclick="generateContentScript()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition flex justify-center items-center text-xs space-x-1.5 space-x-reverse">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>ساخت سناریو و کپشن تبلیغاتی</span>
+                </button>
+            </div>
+
+            <div id="contentResultBox" class="hidden space-y-3">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
+                    <h3 class="font-bold text-xs text-rose-600 mb-2 flex items-center">
+                        <i class="fa-solid fa-video ml-1.5"></i> سناریوی پیشنهادی فیلم‌برداری (آیفون)
+                    </h3>
+                    <div id="videoScriptBox" class="text-xs text-slate-700 space-y-2 leading-relaxed bg-rose-50/50 p-3 rounded-xl border border-rose-100"></div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="font-bold text-xs text-indigo-600 flex items-center">
+                            <i class="fa-solid fa-pen-nib ml-1.5"></i> کپشن آماده انتشار
+                        </h3>
+                        <button onclick="copyGeneratedCaption()" class="text-[11px] font-bold text-indigo-600 flex items-center">
+                            <i class="fa-solid fa-copy ml-1"></i> کپی
+                        </button>
+                    </div>
+                    <textarea id="captionBox" rows="6" readonly class="w-full text-xs text-slate-800 bg-slate-50 p-3 rounded-xl border border-slate-200 focus:outline-none leading-relaxed font-sans"></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: ARCHIVE & SEARCH -->
+        <section id="sec-history" class="hidden space-y-4">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex justify-between items-center pb-2 border-b">
+                    <h2 class="font-bold text-sm text-slate-800">بایگانی کل محموله‌ها</h2>
+                    <button onclick="exportAllToExcel()" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-lg flex items-center">
+                        <i class="fa-solid fa-file-excel ml-1"></i> دانلود کل اکسل
+                    </button>
+                </div>
+
+                <input type="text" id="archiveSearch" onkeyup="filterArchive()" placeholder="جستجو در برند، کد فاکتور یا تحویل‌گیرنده..." class="w-full text-xs border border-slate-300 p-2.5 rounded-xl focus:outline-none">
+
+                <div id="archiveListContainer" class="space-y-2 max-h-[60vh] overflow-y-auto">
+                    <!-- History Cards Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="ios-glass border-t border-slate-200 fixed bottom-0 left-0 right-0 z-50 px-1 py-1.5">
+        <div class="max-w-lg mx-auto flex justify-around items-center text-[10px]">
+            <button onclick="switchTab('invoiced')" id="nav-invoiced" class="nav-item active flex flex-col items-center py-1 px-1.5 text-slate-400 hover:text-blue-600 transition">
+                <i class="fa-solid fa-camera text-base mb-1"></i>
+                <span>ورود فاکتور</span>
+            </button>
+            <button onclick="switchTab('inbound')" id="nav-inbound" class="nav-item flex flex-col items-center py-1 px-1.5 text-slate-400 hover:text-blue-600 transition">
+                <i class="fa-solid fa-truck-ramp-box text-base mb-1"></i>
+                <span>ورود دستی</span>
+            </button>
+            <button onclick="switchTab('outbound')" id="nav-outbound" class="nav-item flex flex-col items-center py-1 px-1.5 text-slate-400 hover:text-rose-600 transition">
+                <i class="fa-solid fa-truck-arrow-right text-base mb-1"></i>
+                <span>خروج بار</span>
+            </button>
+            <button onclick="switchTab('reports')" id="nav-reports" class="nav-item flex flex-col items-center py-1 px-1.5 text-slate-400 hover:text-blue-600 transition">
+                <i class="fa-solid fa-chart-line text-base mb-1"></i>
+                <span>گزارشات</span>
+            </button>
+            <button onclick="switchTab('content')" id="nav-content" class="nav-item flex flex-col items-center py-1 px-1.5 text-slate-400 hover:text-blue-600 transition">
+                <i class="fa-solid fa-wand-magic-sparkles text-base mb-1"></i>
+                <span>محتوا</span>
+            </button>
+            <button onclick="switchTab('history')" id="nav-history" class="nav-item flex flex-col items-center py-1 px-1.5 text-slate-400 hover:text-blue-600 transition">
+                <i class="fa-solid fa-box-archive text-base mb-1"></i>
+                <span>بایگانی</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- FULL INVOICE / SHIPMENT DETAIL & EDIT MODAL -->
+    <div id="detailModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex justify-center items-end sm:items-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl max-h-[90vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-start border-b pb-3">
+                <div>
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        <span id="modalTypeBadge" class="px-2 py-0.5 text-[10px] rounded-md font-bold"></span>
+                        <h3 id="modalTitle" class="font-bold text-sm text-slate-800"></h3>
+                    </div>
+                    <p id="modalSubTitle" class="text-[11px] text-slate-400 mt-1"></p>
+                </div>
+                <button onclick="closeDetailModal()" class="bg-slate-100 text-slate-500 w-8 h-8 rounded-full flex items-center justify-center font-bold">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Details Key-Value List -->
+            <div id="modalMetaGrid" class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
+                <!-- Populated via JS -->
+            </div>
+
+            <!-- Attached Image Preview -->
+            <div id="modalImageContainer" class="hidden space-y-1">
+                <label class="block text-xs font-bold text-slate-700">تصویر پیوست‌شده فاکتور:</label>
+                <div class="relative group cursor-pointer" onclick="zoomModalImage()">
+                    <img id="modalAttachedImg" class="max-h-48 w-full object-cover rounded-xl border border-slate-200 shadow-sm" src="" alt="فاکتور">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition rounded-xl flex items-center justify-center text-white text-xs font-bold">
+                        <i class="fa-solid fa-magnifying-glass-plus ml-1"></i> بزرگ‌نمایی تصویر
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items Table View -->
+            <div id="modalItemsContainer" class="space-y-1.5">
+                <label class="block text-xs font-bold text-slate-700">جدول ریز اقلام محموله:</label>
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-right text-xs">
+                        <thead class="bg-slate-100 text-slate-700 font-bold">
+                            <tr>
+                                <th class="p-2">#</th>
+                                <th class="p-2">نام قطعه</th>
+                                <th class="p-2">تعداد</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalItemsTableBody" class="divide-y divide-slate-100">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Notes or Discrepancy View -->
+            <div id="modalNotesContainer" class="hidden bg-amber-50 p-3 rounded-xl border border-amber-200 text-xs text-amber-900">
+                <span class="font-bold block mb-0.5">توضیحات / مغایرت:</span>
+                <span id="modalNotesText"></span>
+            </div>
+
+            <!-- Action Buttons Footer -->
+            <div class="pt-3 border-t grid grid-cols-3 gap-2">
+                <button onclick="editCurrentRecord()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center">
+                    <i class="fa-solid fa-pen-to-square ml-1"></i> ویرایش
+                </button>
+                <button onclick="confirmDeleteCurrentRecord()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center">
+                    <i class="fa-solid fa-trash-can ml-1"></i> حذف
+                </button>
+                <button onclick="exportSingleRecordExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center">
+                    <i class="fa-solid fa-file-excel ml-1"></i> دانلود اکسل
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIRMATION MODAL (Replaces native alert/confirm) -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex justify-center items-center p-4">
+        <div class="bg-white max-w-xs w-full rounded-2xl p-4 text-center space-y-3 shadow-xl">
+            <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h4 class="font-bold text-sm text-slate-800">حذف فاکتور</h4>
+            <p id="confirmModalText" class="text-xs text-slate-600">آیا از حذف این فاکتور اطمینان دارید؟ این عملیات قابل بازگشت نیست.</p>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+                <button onclick="closeConfirmModal()" class="bg-slate-100 text-slate-700 py-2 rounded-xl text-xs font-bold">انصراف</button>
+                <button id="btnConfirmDelete" onclick="executeDelete()" class="bg-rose-600 text-white py-2 rounded-xl text-xs font-bold">بله، حذف کن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Lightbox Modal -->
+    <div id="imageModal" class="fixed inset-0 bg-black/90 z-50 hidden flex flex-col justify-center items-center p-4" onclick="closeImageModal()">
+        <div class="max-w-md w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center p-3 border-b border-slate-800 text-white">
+                <h4 class="font-bold text-xs">تصویر فاکتور / حواله</h4>
+                <button onclick="closeImageModal()" class="text-slate-400 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-2 flex justify-center bg-black">
+                <img id="modalImg" class="max-h-[75vh] object-contain rounded-lg" src="" alt="فاکتور">
+            </div>
+        </div>
+    </div>
+
+    <!-- iOS Toast Notification -->
+    <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white text-xs px-4 py-2.5 rounded-full shadow-xl transition-all duration-300 opacity-0 pointer-events-none z-50 flex items-center space-x-2 space-x-reverse border border-slate-700">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+        <span id="toastMsg">پیام</span>
+    </div>
+
+    <!-- Application Script Logic -->
+    <script>
+        // State Variables
+        let currentInboundItems = [];
+        let currentOutboundItems = [];
+        let shipmentHistory = [];
+        let selectedInvoiceImageData = null;
+        let editingRecordId = null;
+        let activeModalRecord = null;
+        let db = null;
+
+        // Initialize IndexedDB Storage
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('GPR_Warehouse_DB_v3', 1);
+                request.onupgradeneeded = (e) => {
+                    const database = e.target.result;
+                    if (!database.objectStoreNames.contains('shipments')) {
+                        database.createObjectStore('shipments', { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = (e) => {
+                    db = e.target.result;
+                    loadShipmentsFromDB().then(resolve);
+                };
+                request.onerror = (e) => reject(e);
+            });
+        }
+
+        function loadShipmentsFromDB() {
+            return new Promise((resolve) => {
+                if (!db) return resolve();
+                const tx = db.transaction('shipments', 'readonly');
+                const store = tx.objectStore('shipments');
+                const req = store.getAll();
+                req.onsuccess = () => {
+                    shipmentHistory = req.result || [];
+                    shipmentHistory.sort((a, b) => b.timestamp - a.timestamp);
+                    renderHistoryList();
+                    generateReport();
+                    resolve();
+                };
+            });
+        }
+
+        function saveShipmentToDB(record) {
+            return new Promise((resolve) => {
+                if (!db) {
+                    const existingIdx = shipmentHistory.findIndex(r => r.id === record.id);
+                    if (existingIdx >= 0) {
+                        shipmentHistory[existingIdx] = record;
+                    } else {
+                        shipmentHistory.unshift(record);
+                    }
+                    return resolve();
+                }
+                const tx = db.transaction('shipments', 'readwrite');
+                const store = tx.objectStore('shipments');
+                store.put(record);
+                tx.oncomplete = () => {
+                    const existingIdx = shipmentHistory.findIndex(r => r.id === record.id);
+                    if (existingIdx >= 0) {
+                        shipmentHistory[existingIdx] = record;
+                    } else {
+                        shipmentHistory.unshift(record);
+                    }
+                    shipmentHistory.sort((a, b) => b.timestamp - a.timestamp);
+                    renderHistoryList();
+                    generateReport();
+                    resolve();
+                };
+            });
+        }
+
+        function deleteShipmentFromDB(id) {
+            return new Promise((resolve) => {
+                if (!db) {
+                    shipmentHistory = shipmentHistory.filter(r => r.id !== id);
+                    return resolve();
+                }
+                const tx = db.transaction('shipments', 'readwrite');
+                const store = tx.objectStore('shipments');
+                store.delete(id);
+                tx.oncomplete = () => {
+                    shipmentHistory = shipmentHistory.filter(r => r.id !== id);
+                    renderHistoryList();
+                    generateReport();
+                    resolve();
+                };
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initDB().catch(console.error);
+        });
+
+        // Tab Switcher
+        function switchTab(tabName) {
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`nav-${tabName}`).classList.add('active');
+
+            ['invoiced', 'inbound', 'outbound', 'reports', 'content', 'history'].forEach(t => {
+                document.getElementById(`sec-${t}`).classList.add('hidden');
+            });
+
+            document.getElementById(`sec-${tabName}`).classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (tabName === 'reports') generateReport();
+            if (tabName === 'history') renderHistoryList();
+        }
+
+        // Camera / File Image Handler
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                selectedInvoiceImageData = e.target.result;
+                document.getElementById('filePreviewContainer').classList.remove('hidden');
+                document.getElementById('filePreviewContainer').classList.add('flex');
+                
+                if (file.type.startsWith('image/')) {
+                    document.getElementById('imgPreview').src = e.target.result;
+                    document.getElementById('imgPreview').classList.remove('hidden');
+                } else {
+                    document.getElementById('imgPreview').classList.add('hidden');
+                }
+                document.getElementById('fileNameBadge').innerText = file.name;
+                showToast('تصویر فاکتور بارگذاری شد');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeSelectedImage() {
+            selectedInvoiceImageData = null;
+            document.getElementById('filePreviewContainer').classList.add('hidden');
+            document.getElementById('cameraInput').value = '';
+            document.getElementById('galleryInput').value = '';
+        }
+
+        // Save Invoiced Shipment (Create / Update)
+        async function saveInvoicedShipment() {
+            const invNo = document.getElementById('invNo').value.trim();
+            const supplier = document.getElementById('invSupplier').value.trim();
+            const brand = document.getElementById('invBrand').value.trim();
+            const packages = document.getElementById('invPackages').value.trim();
+            const discrepancy = document.getElementById('invDiscrepancy').value.trim();
+
+            if (!invNo || !supplier || !brand) {
+                showToast('شماره فاکتور، تامین‌کننده و برند الزامی است', 'error');
+                return;
+            }
+
+            const now = new Date();
+            const record = {
+                id: editingRecordId ? editingRecordId : invNo,
+                type: 'invoiced',
+                timestamp: now.getTime(),
+                date: now.toLocaleDateString('fa-IR'),
+                time: now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+                supplier: supplier,
+                brand: brand,
+                packages: packages || '۱ فاکتور کامل',
+                discrepancy: discrepancy,
+                invoiceImageData: selectedInvoiceImageData,
+                itemsCount: packages ? `${packages} بسته` : 'فاکتور پیوست'
+            };
+
+            await saveShipmentToDB(record);
+            showToast(editingRecordId ? 'فاکتور به‌روزرسانی شد' : 'فاکتور ورودی ذخیره شد');
+
+            cancelEditing();
+            switchTab('history');
+        }
+
+        // Items Handling (Add / Remove)
+        function addItemToList(mode) {
+            const isOut = mode === 'outbound';
+            const nameEl = isOut ? 'outItemName' : 'itemName';
+            const qtyEl = isOut ? 'outItemQty' : 'itemQty';
+            const unitEl = isOut ? 'outItemUnit' : 'itemUnit';
+
+            const name = document.getElementById(nameEl).value.trim();
+            const qty = document.getElementById(qtyEl).value;
+            const unit = document.getElementById(unitEl).value;
+
+            if (!name || !qty || qty <= 0) {
+                showToast('نام قطعه و تعداد معتبر وارد کنید', 'error');
+                return;
+            }
+
+            const itemObj = { id: Date.now(), name, qty, unit };
+
+            if (isOut) currentOutboundItems.push(itemObj);
+            else currentInboundItems.push(itemObj);
+
+            document.getElementById(nameEl).value = '';
+            document.getElementById(qtyEl).value = '';
+            document.getElementById(nameEl).focus();
+
+            renderItemList(mode);
+            showToast('کالا اضافه شد');
+        }
+
+        function renderItemList(mode) {
+            const isOut = mode === 'outbound';
+            const itemsArr = isOut ? currentOutboundItems : currentInboundItems;
+            const tbody = document.getElementById(isOut ? 'outboundItemsBody' : 'itemsTableBody');
+            const badge = document.getElementById(isOut ? 'outboundItemBadge' : 'itemCountBadge');
+
+            badge.innerText = `${itemsArr.length} کالا`;
+
+            if (itemsArr.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-slate-400 text-[11px]">لیست اقلام ${isOut ? 'خروجی' : 'ورودی'} خالی است.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = itemsArr.map((item, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="p-2 font-bold text-slate-400 text-[11px]">${idx + 1}</td>
+                    <td class="p-2 font-semibold text-slate-800">${escapeHtml(item.name)}</td>
+                    <td class="p-2 font-bold ${isOut ? 'text-rose-600' : 'text-amber-600'}">${item.qty} ${item.unit}</td>
+                    <td class="p-2 text-center">
+                        <button onclick="removeItem('${mode}', ${item.id})" class="text-rose-500">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function removeItem(mode, id) {
+            if (mode === 'outbound') currentOutboundItems = currentOutboundItems.filter(i => i.id !== id);
+            else currentInboundItems = currentInboundItems.filter(i => i.id !== id);
+            renderItemList(mode);
+        }
+
+        // Native Share Sheet Handler
+        async function shareViaiOS(mode) {
+            const isOut = mode === 'outbound';
+
+            if (isOut) {
+                const receiver = document.getElementById('receiverName').value.trim();
+                const issuer = document.getElementById('issuerName').value.trim();
+                const brand = document.getElementById('outboundBrand').value.trim();
+                const reason = document.getElementById('outboundReason').value.trim();
+
+                if (!receiver || !issuer || !brand || currentOutboundItems.length === 0) {
+                    showToast('اطلاعات تحویل‌گیرنده/تحویل‌دهنده و لیست کالا الزامی است', 'error');
+                    return;
+                }
+
+                const now = new Date().toLocaleDateString('fa-IR');
+                const time = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+
+                let msg = `📤 *گزارش خروج بار بدون فاکتور انبار GPR*\n`;
+                msg += `📅 تاریخ: ${now} - ساعت: ${time}\n`;
+                msg += `👤 تحویل‌گیرنده: ${receiver}\n`;
+                msg += `✍️ تحویل‌دهنده (انبار): ${issuer}\n`;
+                msg += `🏷️ برند: ${brand}\n`;
+                if (reason) msg += `📝 دلیل خروج: ${reason}\n`;
+                msg += `------------------------------------\n`;
+                msg += `📋 *اقلام خروجی:*\n`;
+
+                currentOutboundItems.forEach((item, idx) => {
+                    msg += `${idx + 1}. ${item.name} 👈 *${item.qty} ${item.unit}*\n`;
+                });
+                msg += `------------------------------------\n🌐 gpronline.ir`;
+
+                if (navigator.share) {
+                    try { await navigator.share({ title: 'گزارش خروج بار', text: msg }); } 
+                    catch(err) { copyToClipboard(msg); }
+                } else { copyToClipboard(msg); }
+
+            } else {
+                const supplier = document.getElementById('supplierName').value.trim();
+                const brand = document.getElementById('brandName').value.trim();
+                const waybill = document.getElementById('waybillNo').value.trim();
+
+                if (!supplier || !brand || currentInboundItems.length === 0) {
+                    showToast('اطلاعات فرستنده، برند و کالا ناقص است', 'error');
+                    return;
+                }
+
+                const now = new Date().toLocaleDateString('fa-IR');
+                const time = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+
+                let msg = `📦 *گزارش ورود بار فاقد فاکتور انبار GPR*\n`;
+                msg += `📅 تاریخ: ${now} - ساعت: ${time}\n`;
+                msg += `👤 فرستنده: ${supplier}\n`;
+                msg += `🏷️ برند: ${brand}\n`;
+                if (waybill) msg += `🚚 بارنامه: ${waybill}\n`;
+                msg += `------------------------------------\n`;
+                msg += `📋 *اقلام ورودی:*\n`;
+
+                currentInboundItems.forEach((item, idx) => {
+                    msg += `${idx + 1}. ${item.name} 👈 *${item.qty} ${item.unit}*\n`;
+                });
+                msg += `------------------------------------\n🌐 gpronline.ir`;
+
+                if (navigator.share) {
+                    try { await navigator.share({ title: 'گزارش ورود بار', text: msg }); } 
+                    catch(err) { copyToClipboard(msg); }
+                } else { copyToClipboard(msg); }
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('متن گزارش کپی شد!');
+            });
+        }
+
+        // Save & Export Excel
+        async function saveAndExportExcel(mode) {
+            const isOut = mode === 'outbound';
+            const now = new Date();
+
+            if (isOut) {
+                const receiver = document.getElementById('receiverName').value.trim();
+                const issuer = document.getElementById('issuerName').value.trim();
+                const brand = document.getElementById('outboundBrand').value.trim();
+                const reason = document.getElementById('outboundReason').value.trim();
+
+                if (!receiver || !issuer || !brand || currentOutboundItems.length === 0) {
+                    showToast('اطلاعات خروج ناقص است', 'error');
+                    return;
+                }
+
+                const recId = editingRecordId ? editingRecordId : ('OUT-' + Math.floor(100000 + Math.random() * 900000));
+                const record = {
+                    id: recId,
+                    type: 'outbound',
+                    timestamp: now.getTime(),
+                    date: now.toLocaleDateString('fa-IR'),
+                    time: now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+                    receiver: receiver,
+                    issuer: issuer,
+                    brand: brand,
+                    reason: reason,
+                    itemsCount: `${currentOutboundItems.length} قلم خروجی`,
+                    items: [...currentOutboundItems]
+                };
+
+                await saveShipmentToDB(record);
+
+                const excelData = currentOutboundItems.map((item, idx) => ({
+                    'ردیف': idx + 1,
+                    'کد خروج': record.id,
+                    'تاریخ': record.date,
+                    'تحویل‌گیرنده': receiver,
+                    'تحویل‌دهنده': issuer,
+                    'برند': brand,
+                    'نام قطعه': item.name,
+                    'تعداد': item.qty,
+                    'واحد': item.unit,
+                    'دلیل': reason
+                }));
+
+                downloadXLSX(excelData, "خروجی انبار", `خروج_انبار_${record.id}.xlsx`);
+                cancelEditing();
+                switchTab('history');
+
+            } else {
+                const supplier = document.getElementById('supplierName').value.trim();
+                const brand = document.getElementById('brandName').value.trim();
+                const waybill = document.getElementById('waybillNo').value.trim();
+
+                if (!supplier || !brand || currentInboundItems.length === 0) {
+                    showToast('اطلاعات ورودی ناقص است', 'error');
+                    return;
+                }
+
+                const recId = editingRecordId ? editingRecordId : ('IN-' + Math.floor(100000 + Math.random() * 900000));
+                const record = {
+                    id: recId,
+                    type: 'no_invoice',
+                    timestamp: now.getTime(),
+                    date: now.toLocaleDateString('fa-IR'),
+                    time: now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }),
+                    supplier: supplier,
+                    brand: brand,
+                    waybill: waybill,
+                    itemsCount: `${currentInboundItems.length} قلم ورودی`,
+                    items: [...currentInboundItems]
+                };
+
+                await saveShipmentToDB(record);
+
+                const excelData = currentInboundItems.map((item, idx) => ({
+                    'ردیف': idx + 1,
+                    'کد ورودی': record.id,
+                    'تاریخ': record.date,
+                    'فرستنده': supplier,
+                    'برند': brand,
+                    'نام قطعه': item.name,
+                    'تعداد': item.qty,
+                    'واحد': item.unit,
+                    'بارنامه': waybill
+                }));
+
+                downloadXLSX(excelData, "ورودی انبار", `ورودی_انبار_${record.id}.xlsx`);
+                cancelEditing();
+                switchTab('history');
+            }
+        }
+
+        // FIXED EXCEL DOWNLOAD FOR IOS SAFARI (USING BLOB API)
+        function downloadXLSX(dataArray, sheetName, fileName) {
+            try {
+                const worksheet = XLSX.utils.json_to_sheet(dataArray);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+                
+                const wbout = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+                const blob = new Blob([wbout], { type: 'application/octet-stream' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 1000);
+
+                showToast('فایل اکسل آماده دانلود شد');
+            } catch (err) {
+                console.error('Excel Export Error:', err);
+                showToast('خطا در تولید فایل اکسل', 'error');
+            }
+        }
+
+        // OPEN FULL INVOICE DETAILS MODAL (PROBLEM 3 SOLUTION)
+        function openDetailModal(id) {
+            const rec = shipmentHistory.find(r => r.id === id);
+            if (!rec) return;
+
+            activeModalRecord = rec;
+
+            const modal = document.getElementById('detailModal');
+            const typeBadge = document.getElementById('modalTypeBadge');
+            const title = document.getElementById('modalTitle');
+            const subTitle = document.getElementById('modalSubTitle');
+            const metaGrid = document.getElementById('modalMetaGrid');
+            const itemsContainer = document.getElementById('modalItemsContainer');
+            const itemsTableBody = document.getElementById('modalItemsTableBody');
+            const imgContainer = document.getElementById('modalImageContainer');
+            const notesContainer = document.getElementById('modalNotesContainer');
+
+            // Set Title & Badge
+            if (rec.type === 'invoiced') {
+                typeBadge.className = "px-2 py-0.5 text-[10px] rounded-md font-bold bg-emerald-100 text-emerald-800";
+                typeBadge.innerText = "ورود با فاکتور";
+            } else if (rec.type === 'no_invoice') {
+                typeBadge.className = "px-2 py-0.5 text-[10px] rounded-md font-bold bg-amber-100 text-amber-800";
+                typeBadge.innerText = "ورود دستی";
+            } else {
+                typeBadge.className = "px-2 py-0.5 text-[10px] rounded-md font-bold bg-rose-100 text-rose-800";
+                typeBadge.innerText = "خروج بدون فاکتور";
+            }
+
+            title.innerText = `برند: ${rec.brand} (${rec.id})`;
+            subTitle.innerText = `تاریخ ثبت: ${rec.date} - ساعت: ${rec.time}`;
+
+            // Build Meta Grid Info
+            let gridHtml = '';
+            if (rec.supplier) gridHtml += `<div><span class="text-slate-400 block">فرستنده/تامین‌کننده:</span><span class="font-bold">${escapeHtml(rec.supplier)}</span></div>`;
+            if (rec.receiver) gridHtml += `<div><span class="text-slate-400 block">تحویل‌گیرنده:</span><span class="font-bold">${escapeHtml(rec.receiver)}</span></div>`;
+            if (rec.issuer) gridHtml += `<div><span class="text-slate-400 block">تحویل‌دهنده (انبار):</span><span class="font-bold">${escapeHtml(rec.issuer)}</span></div>`;
+            if (rec.waybill) gridHtml += `<div><span class="text-slate-400 block">شماره بارنامه:</span><span class="font-bold">${escapeHtml(rec.waybill)}</span></div>`;
+            if (rec.reason) gridHtml += `<div><span class="text-slate-400 block">دلیل خروج:</span><span class="font-bold">${escapeHtml(rec.reason)}</span></div>`;
+            if (rec.packages) gridHtml += `<div><span class="text-slate-400 block">تعداد بسته:</span><span class="font-bold">${escapeHtml(rec.packages)}</span></div>`;
+
+            metaGrid.innerHTML = gridHtml;
+
+            // Render Items Table if Manual Entry or Outbound
+            if (rec.items && rec.items.length > 0) {
+                itemsContainer.classList.remove('hidden');
+                itemsTableBody.innerHTML = rec.items.map((it, idx) => `
+                    <tr>
+                        <td class="p-2 text-slate-400 font-bold">${idx + 1}</td>
+                        <td class="p-2 font-bold text-slate-800">${escapeHtml(it.name)}</td>
+                        <td class="p-2 text-blue-600 font-bold">${it.qty} ${it.unit}</td>
+                    </tr>
+                `).join('');
+            } else {
+                itemsContainer.classList.add('hidden');
+            }
+
+            // Attached Photo Render
+            if (rec.invoiceImageData) {
+                imgContainer.classList.remove('hidden');
+                document.getElementById('modalAttachedImg').src = rec.invoiceImageData;
+            } else {
+                imgContainer.classList.add('hidden');
+            }
+
+            // Notes Render
+            const noteVal = rec.discrepancy || rec.notes;
+            if (noteVal) {
+                notesContainer.classList.remove('hidden');
+                document.getElementById('modalNotesText').innerText = noteVal;
+            } else {
+                notesContainer.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+            activeModalRecord = null;
+        }
+
+        function zoomModalImage() {
+            if (activeModalRecord && activeModalRecord.invoiceImageData) {
+                document.getElementById('modalImg').src = activeModalRecord.invoiceImageData;
+                document.getElementById('imageModal').classList.remove('hidden');
+            }
+        }
+
+        // EDIT RECORD FUNCTIONALITY (PROBLEM 1 SOLUTION)
+        function editCurrentRecord() {
+            if (!activeModalRecord) return;
+
+            const rec = activeModalRecord;
+            editingRecordId = rec.id;
+            closeDetailModal();
+
+            // Show Edit Banner Notification
+            document.getElementById('editingBanner').classList.remove('hidden');
+            document.getElementById('editingRecordTitle').innerText = rec.id;
+
+            if (rec.type === 'invoiced') {
+                switchTab('invoiced');
+                document.getElementById('invNo').value = rec.id;
+                document.getElementById('invSupplier').value = rec.supplier || '';
+                document.getElementById('invBrand').value = rec.brand || '';
+                document.getElementById('invPackages').value = rec.packages || '';
+                document.getElementById('invDiscrepancy').value = rec.discrepancy || '';
+                if (rec.invoiceImageData) {
+                    selectedInvoiceImageData = rec.invoiceImageData;
+                    document.getElementById('imgPreview').src = rec.invoiceImageData;
+                    document.getElementById('filePreviewContainer').classList.remove('hidden');
+                }
+                document.getElementById('btnSaveInvoicedText').innerText = "به‌روزرسانی تغییرات فاکتور";
+
+            } else if (rec.type === 'no_invoice') {
+                switchTab('inbound');
+                document.getElementById('supplierName').value = rec.supplier || '';
+                document.getElementById('brandName').value = rec.brand || '';
+                document.getElementById('waybillNo').value = rec.waybill || '';
+                currentInboundItems = [...(rec.items || [])];
+                renderItemList('inbound');
+                document.getElementById('btnSaveNoInvText').innerText = "به‌روزرسانی بار ورودی";
+
+            } else if (rec.type === 'outbound') {
+                switchTab('outbound');
+                document.getElementById('receiverName').value = rec.receiver || '';
+                document.getElementById('issuerName').value = rec.issuer || '';
+                document.getElementById('outboundBrand').value = rec.brand || '';
+                document.getElementById('outboundReason').value = rec.reason || '';
+                currentOutboundItems = [...(rec.items || [])];
+                renderItemList('outbound');
+                document.getElementById('btnSaveOutboundText').innerText = "به‌روزرسانی بار خروجی";
+            }
+        }
+
+        function cancelEditing() {
+            editingRecordId = null;
+            document.getElementById('editingBanner').classList.add('hidden');
+            
+            // Reset Form Texts
+            document.getElementById('btnSaveInvoicedText').innerText = "ثبت فاکتور و ارسال گزارش";
+            document.getElementById('btnSaveNoInvText').innerText = "ثبت و اکسل";
+            document.getElementById('btnSaveOutboundText').innerText = "ثبت و اکسل";
+
+            // Reset Forms
+            document.getElementById('invoicedForm').reset();
+            document.getElementById('noInvoiceForm').reset();
+            document.getElementById('outboundForm').reset();
+
+            currentInboundItems = [];
+            currentOutboundItems = [];
+            selectedInvoiceImageData = null;
+
+            renderItemList('inbound');
+            renderItemList('outbound');
+            document.getElementById('filePreviewContainer').classList.add('hidden');
+        }
+
+        // DELETE RECORD FUNCTIONALITY
+        function confirmDeleteCurrentRecord() {
+            if (!activeModalRecord) return;
+            document.getElementById('confirmModalText').innerText = `آیا از حذف فاکتور / محموله کد ${activeModalRecord.id} اطمینان دارید؟`;
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+        }
+
+        async function executeDelete() {
+            if (!activeModalRecord) return;
+            const delId = activeModalRecord.id;
+            
+            await deleteShipmentFromDB(delId);
+            
+            closeConfirmModal();
+            closeDetailModal();
+            showToast(`فاکتور ${delId} با موفقیت حذف شد`);
+        }
+
+        // SINGLE RECORD EXCEL EXPORT
+        function exportSingleRecordExcel() {
+            if (!activeModalRecord) return;
+            const rec = activeModalRecord;
+
+            let excelRows = [];
+
+            if (rec.type === 'invoiced') {
+                excelRows.push({
+                    'نوع محموله': 'ورود با فاکتور',
+                    'شماره فاکتور': rec.id,
+                    'تاریخ': rec.date,
+                    'ساعت': rec.time,
+                    'تامین‌کننده': rec.supplier,
+                    'برند': rec.brand,
+                    'تعداد بسته': rec.packages,
+                    'مغایرت/توضیحات': rec.discrepancy || 'ندارد',
+                    'عکس فاکتور': rec.invoiceImageData ? 'دارد' : 'ندارد'
+                });
+            } else if (rec.type === 'outbound') {
+                (rec.items || []).forEach((item, idx) => {
+                    excelRows.push({
+                        'ردیف': idx + 1,
+                        'نوع محموله': 'خروج بدون فاکتور',
+                        'کد خروج': rec.id,
+                        'تاریخ': rec.date,
+                        'تحویل‌گیرنده': rec.receiver,
+                        'تحویل‌دهنده (انبار)': rec.issuer,
+                        'برند': rec.brand,
+                        'نام قطعه': item.name,
+                        'تعداد': item.qty,
+                        'واحد': item.unit,
+                        'دلیل': rec.reason || '---'
+                    });
+                });
+            } else {
+                (rec.items || []).forEach((item, idx) => {
+                    excelRows.push({
+                        'ردیف': idx + 1,
+                        'نوع محموله': 'ورود بدون فاکتور',
+                        'کد ورودی': rec.id,
+                        'تاریخ': rec.date,
+                        'فرستنده': rec.supplier,
+                        'برند': rec.brand,
+                        'نام قطعه': item.name,
+                        'تعداد': item.qty,
+                        'واحد': item.unit,
+                        'شماره بارنامه': rec.waybill || '---'
+                    });
+                });
+            }
+
+            downloadXLSX(excelRows, `فاکتور_${rec.id}`, `فاکتور_${rec.id}_${rec.brand}.xlsx`);
+        }
+
+        // Reports Analytics Generation
+        function generateReport() {
+            const range = document.getElementById('reportRange').value;
+            const now = Date.now();
+            let timeLimit = 0;
+
+            if (range === 'today') {
+                const start = new Date();
+                start.setHours(0,0,0,0);
+                timeLimit = start.getTime();
+            } else if (range === 'week') {
+                timeLimit = now - (7 * 24 * 60 * 60 * 1000);
+            } else if (range === 'month') {
+                timeLimit = now - (30 * 24 * 60 * 60 * 1000);
+            }
+
+            const filtered = shipmentHistory.filter(item => item.timestamp >= timeLimit);
+
+            let invoicedCount = 0;
+            let noInvoiceCount = 0;
+            let outboundCount = 0;
+
+            filtered.forEach(item => {
+                if (item.type === 'invoiced') invoicedCount++;
+                else if (item.type === 'no_invoice') noInvoiceCount++;
+                else if (item.type === 'outbound') outboundCount++;
+            });
+
+            document.getElementById('statTotalShipments').innerText = filtered.length;
+            document.getElementById('statInvoicedCount').innerText = invoicedCount;
+            document.getElementById('statNoInvoiceCount').innerText = noInvoiceCount;
+            document.getElementById('statOutboundCount').innerText = outboundCount;
+
+            const container = document.getElementById('reportListContainer');
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">هیچ باری در این بازه زمانی یافت نشد.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(rec => {
+                let badge = '<span class="bg-emerald-100 text-emerald-800 text-[9px] px-1.5 py-0.5 rounded font-bold">ورود با فاکتور</span>';
+                if (rec.type === 'no_invoice') badge = '<span class="bg-amber-100 text-amber-800 text-[9px] px-1.5 py-0.5 rounded font-bold">ورود دستی</span>';
+                if (rec.type === 'outbound') badge = '<span class="bg-rose-100 text-rose-800 text-[9px] px-1.5 py-0.5 rounded font-bold">خروج بار</span>';
+
+                let personText = rec.supplier ? `فرستنده: ${escapeHtml(rec.supplier)}` : `گیرنده: ${escapeHtml(rec.receiver)}`;
+
+                return `
+                <div onclick="openDetailModal('${rec.id}')" class="bg-slate-50 p-3 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer flex justify-between items-center text-xs">
+                    <div>
+                        <div class="flex items-center space-x-1.5 space-x-reverse">
+                            <span class="font-bold text-slate-800">${escapeHtml(rec.brand)}</span>
+                            ${badge}
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${personText} | ${rec.date}</p>
+                    </div>
+                    <div class="text-left flex items-center space-x-2 space-x-reverse">
+                        <span class="font-bold text-blue-600 block text-[11px]">${rec.itemsCount}</span>
+                        <i class="fa-solid fa-chevron-left text-slate-400 text-xs"></i>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        async function shareReportSummary() {
+            const countTotal = document.getElementById('statTotalShipments').innerText;
+            const countInv = document.getElementById('statInvoicedCount').innerText;
+            const countNoInv = document.getElementById('statNoInvoiceCount').innerText;
+            const countOut = document.getElementById('statOutboundCount').innerText;
+
+            let summary = `📊 *گزارش مدیریتی بارهای انبار GPR*\n`;
+            summary += `📦 کل تراکنش‌ها: *${countTotal} مورد*\n`;
+            summary += `✅ ورودی دارای فاکتور: *${countInv} بار*\n`;
+            summary += `📥 ورودی بدون فاکتور: *${countNoInv} بار*\n`;
+            summary += `📤 خروجی بدون فاکتور: *${countOut} بار*\n`;
+            summary += `------------------------------------\n🌐 gpronline.ir`;
+
+            if (navigator.share) {
+                try { await navigator.share({ title: 'گزارش انبار', text: summary }); } 
+                catch(e) { copyToClipboard(summary); }
+            } else {
+                copyToClipboard(summary);
+            }
+        }
+
+        function exportReportToExcel() {
+            if (shipmentHistory.length === 0) {
+                showToast('تاریخچه‌ای برای خروجی وجود ندارد', 'error');
+                return;
+            }
+
+            const exportRows = [];
+            shipmentHistory.forEach(rec => {
+                if (rec.type === 'invoiced') {
+                    exportRows.push({
+                        'نوع تراکنش': 'ورود با فاکتور',
+                        'کد/فاکتور': rec.id,
+                        'تاریخ': rec.date,
+                        'طرف حساب': rec.supplier,
+                        'برند': rec.brand,
+                        'تعداد/اقلام': rec.packages
+                    });
+                } else if (rec.type === 'outbound') {
+                    (rec.items || []).forEach(item => {
+                        exportRows.push({
+                            'نوع تراکنش': 'خروج بدون فاکتور',
+                            'کد/فاکتور': rec.id,
+                            'تاریخ': rec.date,
+                            'تحویل گیرنده': rec.receiver,
+                            'تحویل دهنده': rec.issuer,
+                            'برند': rec.brand,
+                            'نام قطعه': item.name,
+                            'تعداد': `${item.qty} ${item.unit}`
+                        });
+                    });
+                } else {
+                    (rec.items || []).forEach(item => {
+                        exportRows.push({
+                            'نوع تراکنش': 'ورود بدون فاکتور',
+                            'کد/فاکتور': rec.id,
+                            'تاریخ': rec.date,
+                            'فرستنده': rec.supplier,
+                            'برند': rec.brand,
+                            'نام قطعه': item.name,
+                            'تعداد': `${item.qty} ${item.unit}`
+                        });
+                    });
+                }
+            });
+
+            downloadXLSX(exportRows, "گزارش انبار", "گزارش_جامع_انبار_GPR.xlsx");
+        }
+
+        // Render Archive History List
+        function renderHistoryList() {
+            const container = document.getElementById('archiveListContainer');
+            if (!container) return;
+
+            if (shipmentHistory.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs">هیچ موردی در آرشیو ثبت نشده است.</div>`;
+                return;
+            }
+
+            container.innerHTML = shipmentHistory.map(rec => {
+                let badge = '<span class="text-[9px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">ورود با فاکتور</span>';
+                if (rec.type === 'no_invoice') badge = '<span class="text-[9px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">ورود دستی</span>';
+                if (rec.type === 'outbound') badge = '<span class="text-[9px] bg-rose-100 text-rose-800 font-bold px-1.5 py-0.5 rounded">خروج</span>';
+
+                let personText = rec.supplier ? `فرستنده: ${escapeHtml(rec.supplier)}` : `گیرنده: ${escapeHtml(rec.receiver)}`;
+
+                return `
+                <div onclick="openDetailModal('${rec.id}')" class="bg-slate-50 p-3 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer flex justify-between items-center text-xs">
+                    <div>
+                        <div class="flex items-center space-x-1.5 space-x-reverse">
+                            <span class="font-bold text-slate-800">${escapeHtml(rec.brand)}</span>
+                            ${badge}
+                            <span class="text-[10px] text-slate-400 font-mono">(${rec.id})</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">${personText} - ${rec.date}</p>
+                    </div>
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        ${rec.invoiceImageData ? `<span class="bg-blue-100 text-blue-700 p-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-image"></i></span>` : ''}
+                        <i class="fa-solid fa-chevron-left text-slate-400 text-xs"></i>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function filterArchive() {
+            const query = document.getElementById('archiveSearch').value.toLowerCase();
+            const filtered = shipmentHistory.filter(r => 
+                r.brand.toLowerCase().includes(query) || 
+                (r.supplier && r.supplier.toLowerCase().includes(query)) || 
+                (r.receiver && r.receiver.toLowerCase().includes(query)) || 
+                (r.issuer && r.issuer.toLowerCase().includes(query)) || 
+                r.id.toLowerCase().includes(query)
+            );
+
+            const container = document.getElementById('archiveListContainer');
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-4 text-slate-400 text-xs">موردی یافت نشد.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(rec => `
+                <div onclick="openDetailModal('${rec.id}')" class="bg-slate-50 p-3 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer flex justify-between items-center text-xs">
+                    <div>
+                        <div class="flex items-center space-x-2 space-x-reverse">
+                            <span class="font-bold text-slate-800">${escapeHtml(rec.brand)}</span>
+                            <span class="text-[10px] text-slate-500 font-mono">(${rec.id})</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">${rec.supplier ? 'فرستنده: ' + escapeHtml(rec.supplier) : 'گیرنده: ' + escapeHtml(rec.receiver)} - ${rec.date}</p>
+                    </div>
+                    <div class="flex items-center space-x-2 space-x-reverse">
+                        ${rec.invoiceImageData ? `<span class="bg-blue-100 text-blue-700 p-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-image"></i></span>` : ''}
+                        <i class="fa-solid fa-chevron-left text-slate-400 text-xs"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.add('hidden');
+        }
+
+        // AI Social Content Creator
+        function generateContentScript() {
+            const brand = document.getElementById('aiBrand').value.trim();
+            const items = document.getElementById('aiItems').value.trim();
+            const offer = document.getElementById('aiOffer').value.trim();
+
+            if (!brand || !items) {
+                showToast('لطفاً برند و اقلام را وارد کنید', 'error');
+                return;
+            }
+
+            document.getElementById('contentResultBox').classList.remove('hidden');
+
+            const scriptBox = document.getElementById('videoScriptBox');
+            scriptBox.innerHTML = `
+                <p><strong>🎬 پلان ۱:</strong> دوربین آیفون رو روی پلت انبار بگیرید که بار تخلیه شده. یکی از کارتن‌های برند <strong>${brand}</strong> رو باز کنید.</p>
+                <p><strong>🎬 پلان ۲:</strong> نمایش هولوگرام و قطعات اصلی مثل <strong>${items}</strong>.</p>
+                <p><strong>🗣️ دیالوگ شما:</strong> "سلام! بار جدید برند ${brand} رسید انبار GPR. قطعاتی که منتظرش بودین مثل ${items} موجود شد!"</p>
+                <p><strong>🎬 پلان ۳:</strong> "جهت سفارش به سایت gpronline.ir سر بزنید."</p>
+            `;
+
+            let caption = `🔥 *بـار جـدیـد ${brand} رسید انبار GPR!* 🔥\n\n`;
+            caption += `سلام و درود خدمت همکاران گرامی 🖐️\n`;
+            caption += `پارت جدید قطعات اصلی **${brand}** تخلیه شد و آماده ارسال است.\n\n`;
+            caption += `📦 **اقلام ویژه این محموله:**\n`;
+            
+            const itemList = items.split('،').join('\n✅ ').split(',').join('\n✅ ');
+            caption += `✅ ${itemList}\n\n`;
+
+            if (offer) caption += `✨ **مزیت:** ${offer}\n\n`;
+
+            caption += `💯 *تضمین اصالت کالا + بهترین قیمت بازارافترمارکت*\n🌐 www.gpronline.ir\n\n#قطعات_یدکی #${brand} #لوازم_یدکی #gpronline`;
+
+            document.getElementById('captionBox').value = caption;
+            showToast('سناریو و کپشن ساخته شد!');
+        }
+
+        function copyGeneratedCaption() {
+            const text = document.getElementById('captionBox').value;
+            if (!text) return;
+            copyToClipboard(text);
+        }
+
+        function exportAllToExcel() {
+            exportReportToExcel();
+        }
+
+        // Notification Toast Helper
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.innerText = msg;
+            if (type === 'error') {
+                toastIcon.className = "fa-solid fa-circle-xmark text-rose-400 text-sm";
+            } else {
+                toastIcon.className = "fa-solid fa-circle-check text-emerald-400 text-sm";
+            }
+
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+
+        function escapeHtml(text) {
+            return text ? text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;") : '';
+        }
+    </script>
+</body>
+</html>
+
