@@ -66,7 +66,7 @@
                 </div>
                 <div>
                     <h1 class="font-bold text-sm leading-snug">دستیار انبار GPR</h1>
-                    <p class="text-[10px] text-slate-400">مدیریت ورود/خروجی و محتوا</p>
+                    <p class="text-[10px] text-slate-400">مدیریت ورود/خروجی، پوستر و محتوا</p>
                 </div>
             </div>
             
@@ -81,7 +81,7 @@
     <!-- Main Content Area -->
     <main class="max-w-lg mx-auto px-4 pt-4">
 
-        <!-- Editing Alert Notice (When editing an existing record) -->
+        <!-- Editing Alert Banner -->
         <div id="editingBanner" class="hidden bg-amber-500 text-white p-3 rounded-2xl mb-4 shadow-md flex justify-between items-center text-xs font-bold">
             <div class="flex items-center space-x-2 space-x-reverse">
                 <i class="fa-solid fa-pen-to-square text-base"></i>
@@ -92,7 +92,7 @@
             </button>
         </div>
 
-        <!-- TAB 1: INVOICED SHIPMENTS (WITH CAMERA / PHOTO) -->
+        <!-- TAB 1: INVOICED SHIPMENTS (MULTIPLE PHOTOS SUPPORTED) -->
         <section id="sec-invoiced" class="space-y-4">
             <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-sm">
                 <div class="flex items-center space-x-3 space-x-reverse">
@@ -100,8 +100,8 @@
                         <i class="fa-solid fa-camera text-xl"></i>
                     </div>
                     <div>
-                        <h2 class="font-bold text-sm">ثبت بار ورودی با فاکتور / حواله</h2>
-                        <p class="text-xs text-emerald-100 mt-0.5">عکس‌برداری مستقیم با دوربین آیفون</p>
+                        <h2 class="font-bold text-sm">ثبت بار ورودی با فاکتور / چند عکس</h2>
+                        <p class="text-xs text-emerald-100 mt-0.5">امکان آپلود تا ۱۰ عکس (فاکتور، بارنامه، عکس بار)</p>
                     </div>
                 </div>
             </div>
@@ -135,30 +135,32 @@
                     </div>
                 </form>
 
-                <!-- Camera / Gallery Input -->
+                <!-- Multiple Photo Upload Controls -->
                 <div class="pt-2">
-                    <label class="block text-xs font-semibold text-slate-700 mb-2">تصویر فاکتور کاغذی یا حواله:</label>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="block text-xs font-semibold text-slate-700">تصاویر فاکتور (تا ۱۰ عکس):</label>
+                        <span id="photoCountBadge" class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">۰ / ۱۰ عکس</span>
+                    </div>
                     
-                    <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelect(event)">
-                    <input type="file" id="galleryInput" accept="image/*,application/pdf" class="hidden" onchange="handleFileSelect(event)">
+                    <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleMultipleFileSelect(event)">
+                    <input type="file" id="galleryInput" accept="image/*,application/pdf" multiple class="hidden" onchange="handleMultipleFileSelect(event)">
 
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" onclick="document.getElementById('cameraInput').click()" class="bg-emerald-50 border border-emerald-200 text-emerald-800 p-3 rounded-xl flex items-center justify-center font-bold text-xs space-x-1.5 space-x-reverse hover:bg-emerald-100 transition">
                             <i class="fa-solid fa-camera text-base text-emerald-600"></i>
-                            <span>دوربین آیفون</span>
+                            <span>عکس جدید با دوربین</span>
                         </button>
                         <button type="button" onclick="document.getElementById('galleryInput').click()" class="bg-slate-50 border border-slate-200 text-slate-700 p-3 rounded-xl flex items-center justify-center font-bold text-xs space-x-1.5 space-x-reverse hover:bg-slate-100 transition">
                             <i class="fa-solid fa-images text-base text-blue-500"></i>
-                            <span>انتخاب از گالری</span>
+                            <span>انتخاب از گالری (چندتایی)</span>
                         </button>
                     </div>
 
-                    <div id="filePreviewContainer" class="hidden mt-3 p-2 bg-slate-50 border border-slate-200 rounded-xl flex-col items-center relative">
-                        <button onclick="removeSelectedImage()" class="absolute top-2 left-2 bg-rose-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-xs shadow">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                        <img id="imgPreview" class="max-h-48 rounded-lg shadow-sm border border-slate-200 mb-2 object-cover" src="" alt="پیش‌نمایش">
-                        <span id="fileNameBadge" class="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md"></span>
+                    <!-- Multiple Image Thumbnails Gallery -->
+                    <div id="multiPreviewContainer" class="hidden mt-3 p-2 bg-slate-50 border border-slate-200 rounded-xl">
+                        <div id="photoThumbnailsGrid" class="grid grid-cols-3 gap-2">
+                            <!-- Populated via JS -->
+                        </div>
                     </div>
                 </div>
 
@@ -366,7 +368,6 @@
                     </select>
                 </div>
 
-                <!-- Stat Cards Grid -->
                 <div class="grid grid-cols-2 gap-2.5">
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
                         <span class="text-[11px] text-slate-500 font-semibold">کل تراکنش‌ها</span>
@@ -398,7 +399,6 @@
                 </div>
             </div>
 
-            <!-- Report List Table -->
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
                 <h3 class="font-bold text-xs text-slate-800 mb-3 pb-2 border-b">ریز ورودی‌ها و خروجی‌ها (برای جزئیات کلیک کنید)</h3>
                 <div id="reportListContainer" class="space-y-2">
@@ -407,60 +407,139 @@
             </div>
         </section>
 
-        <!-- TAB 5: AI SOCIAL CONTENT CREATOR -->
+        <!-- TAB 5: AI SOCIAL CONTENT CREATOR & POSTER BUILDER -->
         <section id="sec-content" class="hidden space-y-4">
-            <div class="bg-gradient-to-r from-purple-600 to-indigo-700 text-white p-4 rounded-2xl shadow-sm">
-                <div class="flex items-center space-x-3 space-x-reverse">
-                    <div class="bg-white/20 p-2.5 rounded-xl">
-                        <i class="fa-solid fa-photo-film text-xl"></i>
-                    </div>
-                    <div>
-                        <h2 class="font-bold text-sm">تولید محتوای تبلیغاتی انبار</h2>
-                        <p class="text-xs text-purple-100 mt-0.5">سناریوی فیلم‌برداری + کپشن اینستاگرام و تلگرام</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">برند بار جدید رسیده *</label>
-                    <input type="text" id="aiBrand" placeholder="مثال: دیناپارت / کروز / بوش" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-purple-500 focus:outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">اقلام شاخص محموله *</label>
-                    <input type="text" id="aiItems" placeholder="مثال: لنت، شمع، سنسور اکسیژن" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-purple-500 focus:outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ویژگی ویژه / پیشنهاد (اختیاری)</label>
-                    <input type="text" id="aiOffer" placeholder="مثال: ارسال به سراسر کشور / قیمت عمده" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-purple-500 focus:outline-none">
-                </div>
-
-                <button onclick="generateContentScript()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition flex justify-center items-center text-xs space-x-1.5 space-x-reverse">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>ساخت سناریو و کپشن تبلیغاتی</span>
+            <!-- Navigation Sub-Tabs inside Content Section -->
+            <div class="flex bg-slate-200 p-1 rounded-xl text-xs font-bold">
+                <button onclick="switchContentSubTab('poster')" id="subtab-poster" class="flex-1 py-2 rounded-lg bg-white text-blue-700 shadow-sm transition">
+                    <i class="fa-solid fa-palette ml-1"></i> طراح پوستر تبلیغاتی (جدید)
+                </button>
+                <button onclick="switchContentSubTab('text')" id="subtab-text" class="flex-1 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                    <i class="fa-solid fa-wand-magic-sparkles ml-1"></i> سناریو و کپشن متنی
                 </button>
             </div>
 
-            <div id="contentResultBox" class="hidden space-y-3">
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-                    <h3 class="font-bold text-xs text-rose-600 mb-2 flex items-center">
-                        <i class="fa-solid fa-video ml-1.5"></i> سناریوی پیشنهادی فیلم‌برداری (آیفون)
-                    </h3>
-                    <div id="videoScriptBox" class="text-xs text-slate-700 space-y-2 leading-relaxed bg-rose-50/50 p-3 rounded-xl border border-rose-100"></div>
+            <!-- SUB-TAB 1: PROMOTIONAL POSTER MAKER -->
+            <div id="subsec-poster" class="space-y-4">
+                <div class="bg-gradient-to-r from-amber-600 to-yellow-600 text-white p-4 rounded-2xl shadow-sm">
+                    <div class="flex items-center space-x-3 space-x-reverse">
+                        <div class="bg-white/20 p-2.5 rounded-xl">
+                            <i class="fa-solid fa-layer-group text-xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-sm">ساخت پوستر تبلیغاتی بار انبار</h2>
+                            <p class="text-xs text-amber-100 mt-0.5">مشابه پوسترهای حرفه‌ای گلدن و گلپاموتور</p>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-                    <div class="flex justify-between items-center mb-2">
-                        <h3 class="font-bold text-xs text-indigo-600 flex items-center">
-                            <i class="fa-solid fa-pen-nib ml-1.5"></i> کپشن آماده انتشار
-                        </h3>
-                        <button onclick="copyGeneratedCaption()" class="text-[11px] font-bold text-indigo-600 flex items-center">
-                            <i class="fa-solid fa-copy ml-1"></i> کپی
+                <!-- Poster Inputs Form -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">عکس بار در انبار (عکس از پالت یا قطعه):</label>
+                        <input type="file" id="posterCargoInput" accept="image/*" class="hidden" onchange="handlePosterImageSelect(event)">
+                        <button type="button" onclick="document.getElementById('posterCargoInput').click()" class="w-full bg-slate-100 border border-slate-300 text-slate-700 p-3 rounded-xl flex items-center justify-center font-bold text-xs space-x-2 space-x-reverse hover:bg-slate-200 transition">
+                            <i class="fa-solid fa-cloud-arrow-up text-amber-600 text-base"></i>
+                            <span id="posterImageBtnText">انتخاب عکس بار از آیفون / گالری</span>
                         </button>
                     </div>
-                    <textarea id="captionBox" rows="6" readonly class="w-full text-xs text-slate-800 bg-slate-50 p-3 rounded-xl border border-slate-200 focus:outline-none leading-relaxed font-sans"></textarea>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">تیتر اصلی پوستر</label>
+                            <input type="text" id="posterTitleInput" value="بار جدید رسید!" oninput="updatePosterCanvas()" placeholder="مثال: بار جدید رسید! / تکمیل موجودی" class="w-full text-xs border border-slate-300 p-2.5 rounded-xl focus:outline-none font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">نام برند قطعات</label>
+                            <input type="text" id="posterBrandInput" value="یاتاقان و بغل یاتاقان گلدن" oninput="updatePosterCanvas()" placeholder="مثال: گلپا موتور / یاتاقان گلدن" class="w-full text-xs border border-slate-300 p-2.5 rounded-xl focus:outline-none font-bold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">لیست خودروهای مرتبط (با ویرگول جدا کنید):</label>
+                        <input type="text" id="posterVehiclesInput" value="پژو ۴۰۵ - ۲۰۶, پراید و تیبا, سمند (EF7), ال ۹۰ و زانتیا, نیسان و پیکان" oninput="updatePosterCanvas()" class="w-full text-xs border border-slate-300 p-2.5 rounded-xl focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">متن بنر پایینی</label>
+                        <input type="text" id="posterFooterInput" value="در تمامی سایزها تکمیل موجودی شد" oninput="updatePosterCanvas()" class="w-full text-xs border border-slate-300 p-2.5 rounded-xl focus:outline-none font-bold">
+                    </div>
+                </div>
+
+                <!-- Live Poster Canvas Preview Box -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                    <div class="flex justify-between items-center pb-2 border-b">
+                        <h3 class="font-bold text-xs text-slate-800">پیش‌نمایش زنده پوستر (HD)</h3>
+                        <span class="text-[10px] text-slate-400 font-mono">1080 x 1440 px</span>
+                    </div>
+
+                    <!-- CANVAS ELEMENT -->
+                    <div class="flex justify-center bg-slate-900 rounded-xl p-2 overflow-hidden shadow-inner">
+                        <canvas id="posterCanvas" width="800" height="1066" class="w-full max-w-xs rounded-lg shadow-2xl"></canvas>
+                    </div>
+
+                    <button type="button" onclick="downloadPosterImage()" class="w-full bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex justify-center items-center text-xs space-x-2 space-x-reverse">
+                        <i class="fa-solid fa-download text-sm"></i>
+                        <span>دانلود پوستر تبلیغاتی باکیفیت (HD)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 2: AI TEXT & CAPTION GENERATOR -->
+            <div id="subsec-text" class="hidden space-y-4">
+                <div class="bg-gradient-to-r from-purple-600 to-indigo-700 text-white p-4 rounded-2xl shadow-sm">
+                    <div class="flex items-center space-x-3 space-x-reverse">
+                        <div class="bg-white/20 p-2.5 rounded-xl">
+                            <i class="fa-solid fa-wand-magic-sparkles text-xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-sm">سناریوی فیلم‌برداری و کپشن‌نویسی</h2>
+                            <p class="text-xs text-purple-100 mt-0.5">آماده‌سازی متن انتشار برای کانال و اینستاگرام</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">برند بار جدید رسیده *</label>
+                        <input type="text" id="aiBrand" placeholder="مثال: دیناپارت / کروز / بوش" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">اقلام شاخص محموله *</label>
+                        <input type="text" id="aiItems" placeholder="مثال: لنت، شمع، سنسور اکسیژن" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ویژگی ویژه / پیشنهاد (اختیاری)</label>
+                        <input type="text" id="aiOffer" placeholder="مثال: ارسال به سراسر کشور / قیمت عمده" class="w-full text-xs border border-slate-300 p-3 rounded-xl focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                    </div>
+
+                    <button onclick="generateContentScript()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3.5 px-4 rounded-xl shadow-md transition flex justify-center items-center text-xs space-x-1.5 space-x-reverse">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>ساخت سناریو و کپشن تبلیغاتی</span>
+                    </button>
+                </div>
+
+                <div id="contentResultBox" class="hidden space-y-3">
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
+                        <h3 class="font-bold text-xs text-rose-600 mb-2 flex items-center">
+                            <i class="fa-solid fa-video ml-1.5"></i> سناریوی پیشنهادی فیلم‌برداری (آیفون)
+                        </h3>
+                        <div id="videoScriptBox" class="text-xs text-slate-700 space-y-2 leading-relaxed bg-rose-50/50 p-3 rounded-xl border border-rose-100"></div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-xs text-indigo-600 flex items-center">
+                                <i class="fa-solid fa-pen-nib ml-1.5"></i> کپشن آماده انتشار
+                            </h3>
+                            <button onclick="copyGeneratedCaption()" class="text-[11px] font-bold text-indigo-600 flex items-center">
+                                <i class="fa-solid fa-copy ml-1"></i> کپی
+                            </button>
+                        </div>
+                        <textarea id="captionBox" rows="6" readonly class="w-full text-xs text-slate-800 bg-slate-50 p-3 rounded-xl border border-slate-200 focus:outline-none leading-relaxed font-sans"></textarea>
+                    </div>
                 </div>
             </div>
         </section>
@@ -533,19 +612,12 @@
             </div>
 
             <!-- Details Key-Value List -->
-            <div id="modalMetaGrid" class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100">
-                <!-- Populated via JS -->
-            </div>
+            <div id="modalMetaGrid" class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-100"></div>
 
-            <!-- Attached Image Preview -->
-            <div id="modalImageContainer" class="hidden space-y-1">
-                <label class="block text-xs font-bold text-slate-700">تصویر پیوست‌شده فاکتور:</label>
-                <div class="relative group cursor-pointer" onclick="zoomModalImage()">
-                    <img id="modalAttachedImg" class="max-h-48 w-full object-cover rounded-xl border border-slate-200 shadow-sm" src="" alt="فاکتور">
-                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition rounded-xl flex items-center justify-center text-white text-xs font-bold">
-                        <i class="fa-solid fa-magnifying-glass-plus ml-1"></i> بزرگ‌نمایی تصویر
-                    </div>
-                </div>
+            <!-- Attached Image Gallery Preview -->
+            <div id="modalImageGalleryContainer" class="hidden space-y-2">
+                <label class="block text-xs font-bold text-slate-700">تصاویر پیوست‌شده فاکتور:</label>
+                <div id="modalGalleryGrid" class="grid grid-cols-3 gap-2"></div>
             </div>
 
             <!-- Items Table View -->
@@ -560,14 +632,12 @@
                                 <th class="p-2">تعداد</th>
                             </tr>
                         </thead>
-                        <tbody id="modalItemsTableBody" class="divide-y divide-slate-100">
-                            <!-- Populated via JS -->
-                        </tbody>
+                        <tbody id="modalItemsTableBody" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
 
-            <!-- Notes or Discrepancy View -->
+            <!-- Notes View -->
             <div id="modalNotesContainer" class="hidden bg-amber-50 p-3 rounded-xl border border-amber-200 text-xs text-amber-900">
                 <span class="font-bold block mb-0.5">توضیحات / مغایرت:</span>
                 <span id="modalNotesText"></span>
@@ -582,20 +652,20 @@
                     <i class="fa-solid fa-trash-can ml-1"></i> حذف
                 </button>
                 <button onclick="exportSingleRecordExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center">
-                    <i class="fa-solid fa-file-excel ml-1"></i> دانلود اکسل
+                    <i class="fa-solid fa-file-excel ml-1"></i> اکسل
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- CONFIRMATION MODAL (Replaces native alert/confirm) -->
+    <!-- CONFIRMATION MODAL -->
     <div id="confirmModal" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex justify-center items-center p-4">
         <div class="bg-white max-w-xs w-full rounded-2xl p-4 text-center space-y-3 shadow-xl">
             <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto text-xl">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <h4 class="font-bold text-sm text-slate-800">حذف فاکتور</h4>
-            <p id="confirmModalText" class="text-xs text-slate-600">آیا از حذف این فاکتور اطمینان دارید؟ این عملیات قابل بازگشت نیست.</p>
+            <p id="confirmModalText" class="text-xs text-slate-600">آیا از حذف این فاکتور اطمینان دارید؟</p>
             <div class="grid grid-cols-2 gap-2 pt-2">
                 <button onclick="closeConfirmModal()" class="bg-slate-100 text-slate-700 py-2 rounded-xl text-xs font-bold">انصراف</button>
                 <button id="btnConfirmDelete" onclick="executeDelete()" class="bg-rose-600 text-white py-2 rounded-xl text-xs font-bold">بله، حذف کن</button>
@@ -626,11 +696,12 @@
 
     <!-- Application Script Logic -->
     <script>
-        // State Variables
+        // Data States
         let currentInboundItems = [];
         let currentOutboundItems = [];
         let shipmentHistory = [];
-        let selectedInvoiceImageData = null;
+        let selectedInvoiceImages = []; // Array of up to 10 base64 images
+        let posterCargoImageObj = null; // Loaded Image element for Poster Canvas
         let editingRecordId = null;
         let activeModalRecord = null;
         let db = null;
@@ -638,7 +709,7 @@
         // Initialize IndexedDB Storage
         function initDB() {
             return new Promise((resolve, reject) => {
-                const request = indexedDB.open('GPR_Warehouse_DB_v3', 1);
+                const request = indexedDB.open('GPR_Warehouse_DB_v4', 1);
                 request.onupgradeneeded = (e) => {
                     const database = e.target.result;
                     if (!database.objectStoreNames.contains('shipments')) {
@@ -673,11 +744,8 @@
             return new Promise((resolve) => {
                 if (!db) {
                     const existingIdx = shipmentHistory.findIndex(r => r.id === record.id);
-                    if (existingIdx >= 0) {
-                        shipmentHistory[existingIdx] = record;
-                    } else {
-                        shipmentHistory.unshift(record);
-                    }
+                    if (existingIdx >= 0) shipmentHistory[existingIdx] = record;
+                    else shipmentHistory.unshift(record);
                     return resolve();
                 }
                 const tx = db.transaction('shipments', 'readwrite');
@@ -685,11 +753,8 @@
                 store.put(record);
                 tx.oncomplete = () => {
                     const existingIdx = shipmentHistory.findIndex(r => r.id === record.id);
-                    if (existingIdx >= 0) {
-                        shipmentHistory[existingIdx] = record;
-                    } else {
-                        shipmentHistory.unshift(record);
-                    }
+                    if (existingIdx >= 0) shipmentHistory[existingIdx] = record;
+                    else shipmentHistory.unshift(record);
                     shipmentHistory.sort((a, b) => b.timestamp - a.timestamp);
                     renderHistoryList();
                     generateReport();
@@ -717,10 +782,12 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            initDB().catch(console.error);
+            initDB().then(() => {
+                updatePosterCanvas(); // Draw initial canvas
+            }).catch(console.error);
         });
 
-        // Tab Switcher
+        // Main Tab Switcher
         function switchTab(tabName) {
             document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
             document.getElementById(`nav-${tabName}`).classList.add('active');
@@ -734,39 +801,80 @@
 
             if (tabName === 'reports') generateReport();
             if (tabName === 'history') renderHistoryList();
+            if (tabName === 'content') updatePosterCanvas();
         }
 
-        // Camera / File Image Handler
-        function handleFileSelect(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                selectedInvoiceImageData = e.target.result;
-                document.getElementById('filePreviewContainer').classList.remove('hidden');
-                document.getElementById('filePreviewContainer').classList.add('flex');
-                
-                if (file.type.startsWith('image/')) {
-                    document.getElementById('imgPreview').src = e.target.result;
-                    document.getElementById('imgPreview').classList.remove('hidden');
-                } else {
-                    document.getElementById('imgPreview').classList.add('hidden');
-                }
-                document.getElementById('fileNameBadge').innerText = file.name;
-                showToast('تصویر فاکتور بارگذاری شد');
-            };
-            reader.readAsDataURL(file);
+        // Sub-Tab Switcher inside Content Section
+        function switchContentSubTab(subTab) {
+            if (subTab === 'poster') {
+                document.getElementById('subsec-poster').classList.remove('hidden');
+                document.getElementById('subsec-text').classList.add('hidden');
+                document.getElementById('subtab-poster').className = "flex-1 py-2 rounded-lg bg-white text-blue-700 shadow-sm transition";
+                document.getElementById('subtab-text').className = "flex-1 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition";
+                updatePosterCanvas();
+            } else {
+                document.getElementById('subsec-poster').classList.add('hidden');
+                document.getElementById('subsec-text').classList.remove('hidden');
+                document.getElementById('subtab-poster').className = "flex-1 py-2 rounded-lg text-slate-600 hover:text-slate-900 transition";
+                document.getElementById('subtab-text').className = "flex-1 py-2 rounded-lg bg-white text-blue-700 shadow-sm transition";
+            }
         }
 
-        function removeSelectedImage() {
-            selectedInvoiceImageData = null;
-            document.getElementById('filePreviewContainer').classList.add('hidden');
-            document.getElementById('cameraInput').value = '';
-            document.getElementById('galleryInput').value = '';
+        // Multiple File Select Handler (Up to 10 photos)
+        function handleMultipleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            if (!files || files.length === 0) return;
+
+            if (selectedInvoiceImages.length + files.length > 10) {
+                showToast('حداکثر می‌توانید ۱۰ عکس انتخاب کنید', 'error');
+            }
+
+            let loadedCount = 0;
+            files.forEach(file => {
+                if (selectedInvoiceImages.length >= 10) return;
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    selectedInvoiceImages.push(e.target.result);
+                    loadedCount++;
+                    if (loadedCount === files.length || selectedInvoiceImages.length >= 10) {
+                        renderMultiplePhotoThumbnails();
+                        showToast(`${selectedInvoiceImages.length} عکس بارگذاری شد`);
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
         }
 
-        // Save Invoiced Shipment (Create / Update)
+        function renderMultiplePhotoThumbnails() {
+            const container = document.getElementById('multiPreviewContainer');
+            const grid = document.getElementById('photoThumbnailsGrid');
+            const badge = document.getElementById('photoCountBadge');
+
+            badge.innerText = `${selectedInvoiceImages.length} / ۱۰ عکس`;
+
+            if (selectedInvoiceImages.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            grid.innerHTML = selectedInvoiceImages.map((imgSrc, idx) => `
+                <div class="relative group aspect-square rounded-lg overflow-hidden border border-slate-200 bg-black">
+                    <img src="${imgSrc}" class="w-full h-full object-cover">
+                    <button type="button" onclick="removePhotoByIndex(${idx})" class="absolute top-1 left-1 bg-rose-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px] shadow">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removePhotoByIndex(idx) {
+            selectedInvoiceImages.splice(idx, 1);
+            renderMultiplePhotoThumbnails();
+        }
+
+        // Save Invoiced Shipment
         async function saveInvoicedShipment() {
             const invNo = document.getElementById('invNo').value.trim();
             const supplier = document.getElementById('invSupplier').value.trim();
@@ -790,8 +898,8 @@
                 brand: brand,
                 packages: packages || '۱ فاکتور کامل',
                 discrepancy: discrepancy,
-                invoiceImageData: selectedInvoiceImageData,
-                itemsCount: packages ? `${packages} بسته` : 'فاکتور پیوست'
+                invoiceImageDataList: [...selectedInvoiceImages],
+                itemsCount: packages ? `${packages} بسته (${selectedInvoiceImages.length} عکس)` : `${selectedInvoiceImages.length} عکس فاکتور`
             };
 
             await saveShipmentToDB(record);
@@ -801,7 +909,7 @@
             switchTab('history');
         }
 
-        // Items Handling (Add / Remove)
+        // Add/Remove Manual Items
         function addItemToList(mode) {
             const isOut = mode === 'outbound';
             const nameEl = isOut ? 'outItemName' : 'itemName';
@@ -863,7 +971,7 @@
             renderItemList(mode);
         }
 
-        // Native Share Sheet Handler
+        // Native iOS Share Sheet Integration
         async function shareViaiOS(mode) {
             const isOut = mode === 'outbound';
 
@@ -874,22 +982,14 @@
                 const reason = document.getElementById('outboundReason').value.trim();
 
                 if (!receiver || !issuer || !brand || currentOutboundItems.length === 0) {
-                    showToast('اطلاعات تحویل‌گیرنده/تحویل‌دهنده و لیست کالا الزامی است', 'error');
+                    showToast('اطلاعات ناقص است', 'error');
                     return;
                 }
 
                 const now = new Date().toLocaleDateString('fa-IR');
                 const time = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
 
-                let msg = `📤 *گزارش خروج بار بدون فاکتور انبار GPR*\n`;
-                msg += `📅 تاریخ: ${now} - ساعت: ${time}\n`;
-                msg += `👤 تحویل‌گیرنده: ${receiver}\n`;
-                msg += `✍️ تحویل‌دهنده (انبار): ${issuer}\n`;
-                msg += `🏷️ برند: ${brand}\n`;
-                if (reason) msg += `📝 دلیل خروج: ${reason}\n`;
-                msg += `------------------------------------\n`;
-                msg += `📋 *اقلام خروجی:*\n`;
-
+                let msg = `📤 *گزارش خروج بار انبار GPR*\n📅 ${now} (${time})\n👤 گیرنده: ${receiver} | تحویل‌دهنده: ${issuer}\n🏷️ برند: ${brand}\n------------------------------------\n`;
                 currentOutboundItems.forEach((item, idx) => {
                     msg += `${idx + 1}. ${item.name} 👈 *${item.qty} ${item.unit}*\n`;
                 });
@@ -898,29 +998,21 @@
                 if (navigator.share) {
                     try { await navigator.share({ title: 'گزارش خروج بار', text: msg }); } 
                     catch(err) { copyToClipboard(msg); }
-                } else { copyToClipboard(msg); }
+                } else copyToClipboard(msg);
 
             } else {
                 const supplier = document.getElementById('supplierName').value.trim();
                 const brand = document.getElementById('brandName').value.trim();
-                const waybill = document.getElementById('waybillNo').value.trim();
 
                 if (!supplier || !brand || currentInboundItems.length === 0) {
-                    showToast('اطلاعات فرستنده، برند و کالا ناقص است', 'error');
+                    showToast('اطلاعات ورودی ناقص است', 'error');
                     return;
                 }
 
                 const now = new Date().toLocaleDateString('fa-IR');
                 const time = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
 
-                let msg = `📦 *گزارش ورود بار فاقد فاکتور انبار GPR*\n`;
-                msg += `📅 تاریخ: ${now} - ساعت: ${time}\n`;
-                msg += `👤 فرستنده: ${supplier}\n`;
-                msg += `🏷️ برند: ${brand}\n`;
-                if (waybill) msg += `🚚 بارنامه: ${waybill}\n`;
-                msg += `------------------------------------\n`;
-                msg += `📋 *اقلام ورودی:*\n`;
-
+                let msg = `📦 *گزارش ورود بار بدون فاکتور انبار GPR*\n📅 ${now} (${time})\n👤 فرستنده: ${supplier} | برند: ${brand}\n------------------------------------\n`;
                 currentInboundItems.forEach((item, idx) => {
                     msg += `${idx + 1}. ${item.name} 👈 *${item.qty} ${item.unit}*\n`;
                 });
@@ -929,7 +1021,7 @@
                 if (navigator.share) {
                     try { await navigator.share({ title: 'گزارش ورود بار', text: msg }); } 
                     catch(err) { copyToClipboard(msg); }
-                } else { copyToClipboard(msg); }
+                } else copyToClipboard(msg);
             }
         }
 
@@ -1033,7 +1125,6 @@
             }
         }
 
-        // FIXED EXCEL DOWNLOAD FOR IOS SAFARI (USING BLOB API)
         function downloadXLSX(dataArray, sheetName, fileName) {
             try {
                 const worksheet = XLSX.utils.json_to_sheet(dataArray);
@@ -1062,7 +1153,7 @@
             }
         }
 
-        // OPEN FULL INVOICE DETAILS MODAL (PROBLEM 3 SOLUTION)
+        // Open Invoice / Shipment Details Modal
         function openDetailModal(id) {
             const rec = shipmentHistory.find(r => r.id === id);
             if (!rec) return;
@@ -1076,10 +1167,10 @@
             const metaGrid = document.getElementById('modalMetaGrid');
             const itemsContainer = document.getElementById('modalItemsContainer');
             const itemsTableBody = document.getElementById('modalItemsTableBody');
-            const imgContainer = document.getElementById('modalImageContainer');
+            const galleryContainer = document.getElementById('modalImageGalleryContainer');
+            const galleryGrid = document.getElementById('modalGalleryGrid');
             const notesContainer = document.getElementById('modalNotesContainer');
 
-            // Set Title & Badge
             if (rec.type === 'invoiced') {
                 typeBadge.className = "px-2 py-0.5 text-[10px] rounded-md font-bold bg-emerald-100 text-emerald-800";
                 typeBadge.innerText = "ورود با فاکتور";
@@ -1094,18 +1185,16 @@
             title.innerText = `برند: ${rec.brand} (${rec.id})`;
             subTitle.innerText = `تاریخ ثبت: ${rec.date} - ساعت: ${rec.time}`;
 
-            // Build Meta Grid Info
             let gridHtml = '';
-            if (rec.supplier) gridHtml += `<div><span class="text-slate-400 block">فرستنده/تامین‌کننده:</span><span class="font-bold">${escapeHtml(rec.supplier)}</span></div>`;
-            if (rec.receiver) gridHtml += `<div><span class="text-slate-400 block">تحویل‌گیرنده:</span><span class="font-bold">${escapeHtml(rec.receiver)}</span></div>`;
-            if (rec.issuer) gridHtml += `<div><span class="text-slate-400 block">تحویل‌دهنده (انبار):</span><span class="font-bold">${escapeHtml(rec.issuer)}</span></div>`;
-            if (rec.waybill) gridHtml += `<div><span class="text-slate-400 block">شماره بارنامه:</span><span class="font-bold">${escapeHtml(rec.waybill)}</span></div>`;
+            if (rec.supplier) gridHtml += `<div><span class="text-slate-400 block">فرستنده:</span><span class="font-bold">${escapeHtml(rec.supplier)}</span></div>`;
+            if (rec.receiver) gridHtml += `<div><span class="text-slate-400 block">گیرنده:</span><span class="font-bold">${escapeHtml(rec.receiver)}</span></div>`;
+            if (rec.issuer) gridHtml += `<div><span class="text-slate-400 block">تحویل‌دهنده:</span><span class="font-bold">${escapeHtml(rec.issuer)}</span></div>`;
+            if (rec.waybill) gridHtml += `<div><span class="text-slate-400 block">بارنامه:</span><span class="font-bold">${escapeHtml(rec.waybill)}</span></div>`;
             if (rec.reason) gridHtml += `<div><span class="text-slate-400 block">دلیل خروج:</span><span class="font-bold">${escapeHtml(rec.reason)}</span></div>`;
             if (rec.packages) gridHtml += `<div><span class="text-slate-400 block">تعداد بسته:</span><span class="font-bold">${escapeHtml(rec.packages)}</span></div>`;
 
             metaGrid.innerHTML = gridHtml;
 
-            // Render Items Table if Manual Entry or Outbound
             if (rec.items && rec.items.length > 0) {
                 itemsContainer.classList.remove('hidden');
                 itemsTableBody.innerHTML = rec.items.map((it, idx) => `
@@ -1119,15 +1208,19 @@
                 itemsContainer.classList.add('hidden');
             }
 
-            // Attached Photo Render
-            if (rec.invoiceImageData) {
-                imgContainer.classList.remove('hidden');
-                document.getElementById('modalAttachedImg').src = rec.invoiceImageData;
+            // Attached Photo Gallery Render
+            const imgList = rec.invoiceImageDataList || (rec.invoiceImageData ? [rec.invoiceImageData] : []);
+            if (imgList.length > 0) {
+                galleryContainer.classList.remove('hidden');
+                galleryGrid.innerHTML = imgList.map((src, i) => `
+                    <div onclick="openSingleLightbox('${src}')" class="aspect-square bg-black rounded-lg overflow-hidden border border-slate-200 cursor-pointer">
+                        <img src="${src}" class="w-full h-full object-cover">
+                    </div>
+                `).join('');
             } else {
-                imgContainer.classList.add('hidden');
+                galleryContainer.classList.add('hidden');
             }
 
-            // Notes Render
             const noteVal = rec.discrepancy || rec.notes;
             if (noteVal) {
                 notesContainer.classList.remove('hidden');
@@ -1144,14 +1237,12 @@
             activeModalRecord = null;
         }
 
-        function zoomModalImage() {
-            if (activeModalRecord && activeModalRecord.invoiceImageData) {
-                document.getElementById('modalImg').src = activeModalRecord.invoiceImageData;
-                document.getElementById('imageModal').classList.remove('hidden');
-            }
+        function openSingleLightbox(src) {
+            document.getElementById('modalImg').src = src;
+            document.getElementById('imageModal').classList.remove('hidden');
         }
 
-        // EDIT RECORD FUNCTIONALITY (PROBLEM 1 SOLUTION)
+        // Edit Existing Record
         function editCurrentRecord() {
             if (!activeModalRecord) return;
 
@@ -1159,7 +1250,6 @@
             editingRecordId = rec.id;
             closeDetailModal();
 
-            // Show Edit Banner Notification
             document.getElementById('editingBanner').classList.remove('hidden');
             document.getElementById('editingRecordTitle').innerText = rec.id;
 
@@ -1170,11 +1260,9 @@
                 document.getElementById('invBrand').value = rec.brand || '';
                 document.getElementById('invPackages').value = rec.packages || '';
                 document.getElementById('invDiscrepancy').value = rec.discrepancy || '';
-                if (rec.invoiceImageData) {
-                    selectedInvoiceImageData = rec.invoiceImageData;
-                    document.getElementById('imgPreview').src = rec.invoiceImageData;
-                    document.getElementById('filePreviewContainer').classList.remove('hidden');
-                }
+                
+                selectedInvoiceImages = rec.invoiceImageDataList || (rec.invoiceImageData ? [rec.invoiceImageData] : []);
+                renderMultiplePhotoThumbnails();
                 document.getElementById('btnSaveInvoicedText').innerText = "به‌روزرسانی تغییرات فاکتور";
 
             } else if (rec.type === 'no_invoice') {
@@ -1202,29 +1290,27 @@
             editingRecordId = null;
             document.getElementById('editingBanner').classList.add('hidden');
             
-            // Reset Form Texts
             document.getElementById('btnSaveInvoicedText').innerText = "ثبت فاکتور و ارسال گزارش";
             document.getElementById('btnSaveNoInvText').innerText = "ثبت و اکسل";
             document.getElementById('btnSaveOutboundText').innerText = "ثبت و اکسل";
 
-            // Reset Forms
             document.getElementById('invoicedForm').reset();
             document.getElementById('noInvoiceForm').reset();
             document.getElementById('outboundForm').reset();
 
             currentInboundItems = [];
             currentOutboundItems = [];
-            selectedInvoiceImageData = null;
+            selectedInvoiceImages = [];
 
             renderItemList('inbound');
             renderItemList('outbound');
-            document.getElementById('filePreviewContainer').classList.add('hidden');
+            renderMultiplePhotoThumbnails();
         }
 
-        // DELETE RECORD FUNCTIONALITY
+        // Delete Record
         function confirmDeleteCurrentRecord() {
             if (!activeModalRecord) return;
-            document.getElementById('confirmModalText').innerText = `آیا از حذف فاکتور / محموله کد ${activeModalRecord.id} اطمینان دارید؟`;
+            document.getElementById('confirmModalText').innerText = `آیا از حذف فاکتور کد ${activeModalRecord.id} اطمینان دارید؟`;
             document.getElementById('confirmModal').classList.remove('hidden');
         }
 
@@ -1240,14 +1326,13 @@
             
             closeConfirmModal();
             closeDetailModal();
-            showToast(`فاکتور ${delId} با موفقیت حذف شد`);
+            showToast(`فاکتور ${delId} حذف شد`);
         }
 
-        // SINGLE RECORD EXCEL EXPORT
+        // Single Record Excel Export
         function exportSingleRecordExcel() {
             if (!activeModalRecord) return;
             const rec = activeModalRecord;
-
             let excelRows = [];
 
             if (rec.type === 'invoiced') {
@@ -1259,8 +1344,7 @@
                     'تامین‌کننده': rec.supplier,
                     'برند': rec.brand,
                     'تعداد بسته': rec.packages,
-                    'مغایرت/توضیحات': rec.discrepancy || 'ندارد',
-                    'عکس فاکتور': rec.invoiceImageData ? 'دارد' : 'ندارد'
+                    'تعداد عکس‌ها': (rec.invoiceImageDataList || []).length
                 });
             } else if (rec.type === 'outbound') {
                 (rec.items || []).forEach((item, idx) => {
@@ -1270,12 +1354,11 @@
                         'کد خروج': rec.id,
                         'تاریخ': rec.date,
                         'تحویل‌گیرنده': rec.receiver,
-                        'تحویل‌دهنده (انبار)': rec.issuer,
+                        'تحویل‌دهنده': rec.issuer,
                         'برند': rec.brand,
                         'نام قطعه': item.name,
                         'تعداد': item.qty,
-                        'واحد': item.unit,
-                        'دلیل': rec.reason || '---'
+                        'واحد': item.unit
                     });
                 });
             } else {
@@ -1289,8 +1372,7 @@
                         'برند': rec.brand,
                         'نام قطعه': item.name,
                         'تعداد': item.qty,
-                        'واحد': item.unit,
-                        'شماره بارنامه': rec.waybill || '---'
+                        'واحد': item.unit
                     });
                 });
             }
@@ -1298,7 +1380,7 @@
             downloadXLSX(excelRows, `فاکتور_${rec.id}`, `فاکتور_${rec.id}_${rec.brand}.xlsx`);
         }
 
-        // Reports Analytics Generation
+        // Analytics Engine
         function generateReport() {
             const range = document.getElementById('reportRange').value;
             const now = Date.now();
@@ -1308,11 +1390,8 @@
                 const start = new Date();
                 start.setHours(0,0,0,0);
                 timeLimit = start.getTime();
-            } else if (range === 'week') {
-                timeLimit = now - (7 * 24 * 60 * 60 * 1000);
-            } else if (range === 'month') {
-                timeLimit = now - (30 * 24 * 60 * 60 * 1000);
-            }
+            } else if (range === 'week') timeLimit = now - (7 * 24 * 60 * 60 * 1000);
+            else if (range === 'month') timeLimit = now - (30 * 24 * 60 * 60 * 1000);
 
             const filtered = shipmentHistory.filter(item => item.timestamp >= timeLimit);
 
@@ -1333,7 +1412,7 @@
 
             const container = document.getElementById('reportListContainer');
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">هیچ باری در این بازه زمانی یافت نشد.</div>`;
+                container.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">هیچ باری یافت نشد.</div>`;
                 return;
             }
 
@@ -1368,19 +1447,12 @@
             const countNoInv = document.getElementById('statNoInvoiceCount').innerText;
             const countOut = document.getElementById('statOutboundCount').innerText;
 
-            let summary = `📊 *گزارش مدیریتی بارهای انبار GPR*\n`;
-            summary += `📦 کل تراکنش‌ها: *${countTotal} مورد*\n`;
-            summary += `✅ ورودی دارای فاکتور: *${countInv} بار*\n`;
-            summary += `📥 ورودی بدون فاکتور: *${countNoInv} بار*\n`;
-            summary += `📤 خروجی بدون فاکتور: *${countOut} بار*\n`;
-            summary += `------------------------------------\n🌐 gpronline.ir`;
+            let summary = `📊 *گزارش مدیریتی بارهای انبار GPR*\n📦 کل تراکنش‌ها: *${countTotal} مورد*\n✅ ورودی با فاکتور: *${countInv} بار*\n📥 ورودی بدون فاکتور: *${countNoInv} بار*\n📤 خروجی بدون فاکتور: *${countOut} بار*\n------------------------------------\n🌐 gpronline.ir`;
 
             if (navigator.share) {
                 try { await navigator.share({ title: 'گزارش انبار', text: summary }); } 
                 catch(e) { copyToClipboard(summary); }
-            } else {
-                copyToClipboard(summary);
-            }
+            } else copyToClipboard(summary);
         }
 
         function exportReportToExcel() {
@@ -1398,7 +1470,7 @@
                         'تاریخ': rec.date,
                         'طرف حساب': rec.supplier,
                         'برند': rec.brand,
-                        'تعداد/اقلام': rec.packages
+                        'تعداد بسته': rec.packages
                     });
                 } else if (rec.type === 'outbound') {
                     (rec.items || []).forEach(item => {
@@ -1431,7 +1503,7 @@
             downloadXLSX(exportRows, "گزارش انبار", "گزارش_جامع_انبار_GPR.xlsx");
         }
 
-        // Render Archive History List
+        // Archive List Render
         function renderHistoryList() {
             const container = document.getElementById('archiveListContainer');
             if (!container) return;
@@ -1459,7 +1531,6 @@
                         <p class="text-[11px] text-slate-500 mt-1">${personText} - ${rec.date}</p>
                     </div>
                     <div class="flex items-center space-x-2 space-x-reverse">
-                        ${rec.invoiceImageData ? `<span class="bg-blue-100 text-blue-700 p-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-image"></i></span>` : ''}
                         <i class="fa-solid fa-chevron-left text-slate-400 text-xs"></i>
                     </div>
                 </div>
@@ -1473,7 +1544,6 @@
                 r.brand.toLowerCase().includes(query) || 
                 (r.supplier && r.supplier.toLowerCase().includes(query)) || 
                 (r.receiver && r.receiver.toLowerCase().includes(query)) || 
-                (r.issuer && r.issuer.toLowerCase().includes(query)) || 
                 r.id.toLowerCase().includes(query)
             );
 
@@ -1484,7 +1554,7 @@
             }
 
             container.innerHTML = filtered.map(rec => `
-                <div onclick="openDetailModal('${rec.id}')" class="bg-slate-50 p-3 rounded-xl border border-slate-200 hover:border-blue-400 transition cursor-pointer flex justify-between items-center text-xs">
+                <div onclick="openDetailModal('${rec.id}')" class="bg-slate-50 p-3 rounded-xl border border-slate-200 cursor-pointer flex justify-between items-center text-xs">
                     <div>
                         <div class="flex items-center space-x-2 space-x-reverse">
                             <span class="font-bold text-slate-800">${escapeHtml(rec.brand)}</span>
@@ -1492,16 +1562,242 @@
                         </div>
                         <p class="text-[11px] text-slate-500 mt-1">${rec.supplier ? 'فرستنده: ' + escapeHtml(rec.supplier) : 'گیرنده: ' + escapeHtml(rec.receiver)} - ${rec.date}</p>
                     </div>
-                    <div class="flex items-center space-x-2 space-x-reverse">
-                        ${rec.invoiceImageData ? `<span class="bg-blue-100 text-blue-700 p-1.5 rounded-lg text-xs font-bold"><i class="fa-solid fa-image"></i></span>` : ''}
-                        <i class="fa-solid fa-chevron-left text-slate-400 text-xs"></i>
-                    </div>
+                    <i class="fa-solid fa-chevron-left text-slate-400 text-xs"></i>
                 </div>
             `).join('');
         }
 
         function closeImageModal() {
             document.getElementById('imageModal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // PROMOTIONAL POSTER CANVAS DESIGNER ENGINE
+        // ==========================================
+        function handlePosterImageSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    posterCargoImageObj = img;
+                    document.getElementById('posterImageBtnText').innerText = "عکس تغییر یافت (کلیک کنید)";
+                    updatePosterCanvas();
+                    showToast('عکس بار روی پوستر قرار گرفت');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updatePosterCanvas() {
+            const canvas = document.getElementById('posterCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const width = canvas.width;  // 800
+            const height = canvas.height; // 1066
+
+            // Title & Inputs
+            const titleText = document.getElementById('posterTitleInput').value.trim() || "بار جدید رسید!";
+            const brandText = document.getElementById('posterBrandInput').value.trim() || "یاتاقان و بغل یاتاقان گلدن";
+            const vehiclesText = document.getElementById('posterVehiclesInput').value.trim();
+            const footerText = document.getElementById('posterFooterInput').value.trim() || "در تمامی سایزها تکمیل موجودی شد";
+
+            // 1. Dark Metallic Background
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+            bgGrad.addColorStop(0, '#0f172a');
+            bgGrad.addColorStop(0.4, '#1e293b');
+            bgGrad.addColorStop(1, '#020617');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Subtle Grid Overlay Lines
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < width; x += 40) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+            }
+            for (let y = 0; y < height; y += 40) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+            }
+
+            // 2. Top Yellow Brand Logo Badge
+            ctx.fillStyle = '#f59e0b'; // Gold / Amber
+            ctx.beginPath();
+            ctx.roundRect(width/2 - 140, 25, 280, 50, 15);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 22px Vazirmatn, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('GPR ONLINE', width/2, 58);
+
+            // 3. Red "بار جدید رسید!" Ribbon Banner
+            ctx.shadowColor = 'rgba(225, 29, 72, 0.6)';
+            ctx.shadowBlur = 20;
+            ctx.fillStyle = '#dc2626'; // Red
+            ctx.beginPath();
+            ctx.roundRect(width/2 - 200, 95, 400, 65, 12);
+            ctx.fill();
+            ctx.shadowBlur = 0; // Reset shadow
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'black 34px Vazirmatn, sans-serif';
+            ctx.fillText(titleText, width/2, 140);
+
+            // 4. Subtitle / Brand Name
+            ctx.fillStyle = '#fde047'; // Bright Yellow
+            ctx.font = 'bold 28px Vazirmatn, sans-serif';
+            ctx.fillText(brandText, width/2, 200);
+
+            // 5. Cargo Image Box (Draw Uploaded Photo or Placeholder Frame)
+            const imgBoxX = 40;
+            const imgBoxY = 230;
+            const imgBoxW = 440;
+            const imgBoxH = 500;
+
+            // Image Frame Background Card
+            ctx.fillStyle = '#090d16';
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(imgBoxX, imgBoxY, imgBoxW, imgBoxH, 20);
+            ctx.fill();
+            ctx.stroke();
+
+            if (posterCargoImageObj) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(imgBoxX + 5, imgBoxY + 5, imgBoxW - 10, imgBoxH - 10, 16);
+                ctx.clip();
+                
+                // Aspect Ratio Cover Fill
+                const imgRatio = posterCargoImageObj.width / posterCargoImageObj.height;
+                const boxRatio = imgBoxW / imgBoxH;
+                let renderW, renderH, renderX, renderY;
+
+                if (imgRatio > boxRatio) {
+                    renderH = imgBoxH;
+                    renderW = imgBoxH * imgRatio;
+                    renderX = imgBoxX - (renderW - imgBoxW) / 2;
+                    renderY = imgBoxY;
+                } else {
+                    renderW = imgBoxW;
+                    renderH = imgBoxW / imgRatio;
+                    renderX = imgBoxX;
+                    renderY = imgBoxY - (renderH - imgBoxH) / 2;
+                }
+
+                ctx.drawImage(posterCargoImageObj, renderX, renderY, renderW, renderH);
+                ctx.restore();
+            } else {
+                // Placeholder Graphics
+                ctx.fillStyle = '#334155';
+                ctx.font = '16px Vazirmatn, sans-serif';
+                ctx.fillText('عکس بار تخلیه‌شده در انبار', imgBoxX + imgBoxW/2, imgBoxY + imgBoxH/2 - 10);
+                ctx.fillText('(از فرم بالا عکس بار را آپلود کنید)', imgBoxX + imgBoxW/2, imgBoxY + imgBoxH/2 + 20);
+            }
+
+            // 6. Right Side - Vehicles Table Box
+            const vehBoxX = 505;
+            const vehBoxY = 230;
+            const vehBoxW = 255;
+            const vehBoxH = 500;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(vehBoxX, vehBoxY, vehBoxW, vehBoxH, 20);
+            ctx.fill();
+            ctx.stroke();
+
+            // Vehicle Box Header
+            ctx.fillStyle = '#f59e0b';
+            ctx.font = 'bold 18px Vazirmatn, sans-serif';
+            ctx.fillText('مناسب برای خودروهای:', vehBoxX + vehBoxW/2, vehBoxY + 35);
+
+            // Vehicles List Render
+            const vList = vehiclesText ? vehiclesText.split(',').map(v => v.trim()) : ["پژو", "پراید", "تیبا", "EF7", "TU5", "L90", "نیسان"];
+            ctx.textAlign = 'right';
+            ctx.font = 'bold 16px Vazirmatn, sans-serif';
+
+            let curY = vehBoxY + 80;
+            vList.slice(0, 8).forEach((vehItem) => {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(`• ${vehItem}`, vehBoxX + vehBoxW - 20, curY);
+
+                ctx.strokeStyle = 'rgba(245, 158, 11, 0.3)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(vehBoxX + 15, curY + 12);
+                ctx.lineTo(vehBoxX + vehBoxW - 15, curY + 12);
+                ctx.stroke();
+
+                curY += 50;
+            });
+
+            // 7. Golden Highlight Banner (Middle Bottom)
+            ctx.textAlign = 'center';
+            const midBoxY = 760;
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.15)';
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(40, midBoxY, 720, 90, 20);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'black 32px Vazirmatn, sans-serif';
+            ctx.fillText(footerText, width/2, midBoxY + 55);
+
+            // 8. Footer Bar & Badges
+            const ftY = 880;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, ftY, width, height - ftY);
+
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, ftY);
+            ctx.lineTo(width, ftY);
+            ctx.stroke();
+
+            // App Order Promo Line
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 22px Vazirmatn, sans-serif';
+            ctx.fillText('سفارش آسان و سریع از اپلیکیشن', width/2 - 60, ftY + 45);
+
+            ctx.fillStyle = '#38bdf8'; // Light Blue
+            ctx.font = 'black 32px Vazirmatn, sans-serif';
+            ctx.fillText('GPRONLINE.IR', width/2 - 60, ftY + 90);
+
+            // Quality Badges (Icons representations)
+            ctx.fillStyle = '#f59e0b';
+            ctx.font = 'bold 15px Vazirmatn, sans-serif';
+            ctx.fillText('✔ ضمانت اصالت', 680, ftY + 50);
+            ctx.fillText('✔ کیفیت عالی', 680, ftY + 85);
+
+            ctx.fillText('🚀 ارسال سریع به سراسر کشور', 150, ftY + 65);
+        }
+
+        function downloadPosterImage() {
+            const canvas = document.getElementById('posterCanvas');
+            if (!canvas) return;
+
+            const imageURI = canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = imageURI;
+            a.download = `پوستر_تبلیغاتی_GPR_${Date.now()}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            showToast('پوستر تبلیغاتی HD دانلود شد');
         }
 
         // AI Social Content Creator
@@ -1519,7 +1815,7 @@
 
             const scriptBox = document.getElementById('videoScriptBox');
             scriptBox.innerHTML = `
-                <p><strong>🎬 پلان ۱:</strong> دوربین آیفون رو روی پلت انبار بگیرید که بار تخلیه شده. یکی از کارتن‌های برند <strong>${brand}</strong> رو باز کنید.</p>
+                <p><strong>🎬 پلان ۱:</strong> دوربین آیفون رو روی بار تخلیه‌شده در انبار بگیرید. یکی از کارتن‌های برند <strong>${brand}</strong> رو باز کنید.</p>
                 <p><strong>🎬 پلان ۲:</strong> نمایش هولوگرام و قطعات اصلی مثل <strong>${items}</strong>.</p>
                 <p><strong>🗣️ دیالوگ شما:</strong> "سلام! بار جدید برند ${brand} رسید انبار GPR. قطعاتی که منتظرش بودین مثل ${items} موجود شد!"</p>
                 <p><strong>🎬 پلان ۳:</strong> "جهت سفارش به سایت gpronline.ir سر بزنید."</p>
@@ -1535,7 +1831,7 @@
 
             if (offer) caption += `✨ **مزیت:** ${offer}\n\n`;
 
-            caption += `💯 *تضمین اصالت کالا + بهترین قیمت بازارافترمارکت*\n🌐 www.gpronline.ir\n\n#قطعات_یدکی #${brand} #لوازم_یدکی #gpronline`;
+            caption += `💯 *تضمین اصالت کالا + بهترین قیمت بازار افترمارکت*\n🌐 www.gpronline.ir\n\n#قطعات_یدکی #${brand} #لوازم_یدکی #gpronline`;
 
             document.getElementById('captionBox').value = caption;
             showToast('سناریو و کپشن ساخته شد!');
