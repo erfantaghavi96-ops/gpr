@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-title" content="انبار GPR">
     <meta name="theme-color" content="#0f172a">
     
-    <title>انبارداری و تولید محتوا GPR Online (نسخه آیفون)</title>
+    <title>انبارداری و حضور و غیاب GPR Online (نسخه آیفون)</title>
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -66,7 +66,7 @@
                 </div>
                 <div>
                     <h1 class="font-bold text-sm leading-snug">دستیار انبار GPR</h1>
-                    <p class="text-[10px] text-slate-400">مدیریت ورود/خروجی، پوستر و محتوا</p>
+                    <p class="text-[10px] text-slate-400">انبارداری، حضور و غیاب و پوستر</p>
                 </div>
             </div>
             
@@ -92,7 +92,7 @@
             </button>
         </div>
 
-        <!-- TAB 1: INVOICED SHIPMENTS (UP TO 10 PHOTOS) -->
+        <!-- TAB 1: INVOICED SHIPMENTS (MULTIPLE PHOTOS) -->
         <section id="sec-invoiced" class="space-y-4">
             <div class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white p-4 rounded-2xl shadow-sm">
                 <div class="flex items-center space-x-3 space-x-reverse">
@@ -353,7 +353,73 @@
             </div>
         </section>
 
-        <!-- TAB 4: REPORTS & ANALYTICS -->
+        <!-- TAB 4: EMPLOYEES ATTENDANCE & TIMESHEET (NEW MODULE) -->
+        <section id="sec-attendance" class="hidden space-y-4">
+            <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-700 text-white p-4 rounded-2xl shadow-sm">
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <div class="bg-white/20 p-2.5 rounded-xl">
+                        <i class="fa-solid fa-user-clock text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-sm">حضور و غیاب و کارکرد پرسنل انبار</h2>
+                        <p class="text-xs text-blue-100 mt-0.5">ثبت روزانه و گزارش‌گیری ماهانه جهت ارائه به مدیریت</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Entry Card -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex justify-between items-center pb-2 border-b">
+                    <h3 class="font-bold text-xs text-slate-800 flex items-center">
+                        <i class="fa-solid fa-calendar-check text-blue-600 ml-1.5"></i> ثبت کارکرد روزانه پرسنل
+                    </h3>
+                    <input type="date" id="attDateInput" onchange="loadAttendanceForSelectedDate()" class="text-xs border border-slate-300 p-1.5 rounded-lg font-mono focus:outline-none">
+                </div>
+
+                <div id="attendanceEmployeesContainer" class="space-y-3">
+                    <!-- Dynamic Employee Attendance Rows -->
+                </div>
+
+                <button onclick="saveTodayAttendance()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition text-xs flex justify-center items-center">
+                    <i class="fa-solid fa-floppy-disk ml-1.5"></i>
+                    <span>ذخیره حضور و غیاب این تاریخ</span>
+                </button>
+            </div>
+
+            <!-- Monthly Attendance Report Generator -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
+                <div class="flex justify-between items-center pb-2 border-b">
+                    <h3 class="font-bold text-xs text-slate-800 flex items-center">
+                        <i class="fa-solid fa-chart-user text-indigo-600 ml-1.5"></i> گزارش ماهانه پرسنل برای مدیریت
+                    </h3>
+                    <select id="attMonthSelect" onchange="generateMonthlyAttendanceReport()" class="text-xs border border-slate-300 p-2 rounded-xl font-bold bg-slate-50 focus:outline-none">
+                        <option value="1">فروردین</option>
+                        <option value="2">اردیبهشت</option>
+                        <option value="3">خرداد</option>
+                        <option value="4">تیر</option>
+                        <option value="5">مرداد</option>
+                        <option value="6">شهریور</option>
+                        <option value="7">مهر</option>
+                        <option value="8">آبان</option>
+                        <option value="9">آذر</option>
+                        <option value="10">دی</option>
+                        <option value="11" selected>بهمن</option>
+                        <option value="12">اسفند</option>
+                    </select>
+                </div>
+
+                <div id="monthlyAttSummaryGrid" class="grid grid-cols-2 gap-2 text-xs">
+                    <!-- Populated via JS -->
+                </div>
+
+                <button onclick="exportAttendanceToExcel()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-md transition text-xs flex justify-center items-center">
+                    <i class="fa-solid fa-file-excel text-sm ml-1.5"></i>
+                    <span>دانلود اکسل کامل کارکرد و غیبت‌ها (مدیریت)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 5: REPORTS & ANALYTICS -->
         <section id="sec-reports" class="hidden space-y-4">
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
                 <div class="flex justify-between items-center pb-2 border-b">
@@ -392,7 +458,7 @@
                     </button>
                     <button onclick="exportReportToExcel()" class="bg-emerald-600 text-white font-bold p-3 rounded-xl text-xs flex items-center justify-center space-x-1.5 space-x-reverse">
                         <i class="fa-solid fa-file-excel text-xs"></i>
-                        <span>دانلود اکسل گزارش</span>
+                        <span>دانلود اکسل گزارش انبار</span>
                     </button>
                 </div>
             </div>
@@ -403,9 +469,8 @@
             </div>
         </section>
 
-        <!-- TAB 5: AI SOCIAL CONTENT CREATOR & POSTER STUDIO HD -->
+        <!-- TAB 6: AI SOCIAL CONTENT CREATOR & POSTER STUDIO HD -->
         <section id="sec-content" class="hidden space-y-4">
-            <!-- Navigation Sub-Tabs -->
             <div class="flex bg-slate-200 p-1 rounded-xl text-xs font-bold">
                 <button onclick="switchContentSubTab('poster')" id="subtab-poster" class="flex-1 py-2.5 rounded-lg bg-white text-blue-700 shadow-sm transition flex items-center justify-center">
                     <i class="fa-solid fa-palette ml-1 text-amber-500"></i> طراح پوستر تبلیغاتی (HD)
@@ -415,7 +480,6 @@
                 </button>
             </div>
 
-            <!-- SUB-TAB 1: HIGH QUALITY PROMOTIONAL POSTER MAKER -->
             <div id="subsec-poster" class="space-y-4">
                 <div class="bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-600 text-white p-4 rounded-2xl shadow-md">
                     <div class="flex items-center space-x-3 space-x-reverse">
@@ -429,7 +493,6 @@
                     </div>
                 </div>
 
-                <!-- Template Theme Selector -->
                 <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80 space-y-2">
                     <label class="block text-xs font-bold text-slate-700">انتخاب استایل و رنگ پوستر:</label>
                     <div class="grid grid-cols-3 gap-2">
@@ -445,7 +508,6 @@
                     </div>
                 </div>
 
-                <!-- Inputs Form -->
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">عکس بار در انبار (پالت، کارتن یا قطعه):</label>
@@ -459,11 +521,11 @@
                     <div class="grid grid-cols-2 gap-2.5">
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">تیتر اصلی پوستر</label>
-                            <input type="text" id="posterTitleInput" value="بار جدید رسید!" oninput="updatePosterCanvas()" placeholder="مثال: بار جدید رسید!" class="w-full text-xs border border-slate-300 p-2.5 rounded-xl font-bold focus:outline-none">
+                            <input type="text" id="posterTitleInput" value="بار جدید رسید!" oninput="updatePosterCanvas()" class="w-full text-xs border border-slate-300 p-2.5 rounded-xl font-bold focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">نام برند قطعات</label>
-                            <input type="text" id="posterBrandInput" value="یاتاقان و بغل یاتاقان گلدن" oninput="updatePosterCanvas()" placeholder="مثال: گلپا موتور" class="w-full text-xs border border-slate-300 p-2.5 rounded-xl font-bold focus:outline-none">
+                            <input type="text" id="posterBrandInput" value="یاتاقان و بغل یاتاقان گلدن" oninput="updatePosterCanvas()" class="w-full text-xs border border-slate-300 p-2.5 rounded-xl font-bold focus:outline-none">
                         </div>
                     </div>
 
@@ -478,16 +540,14 @@
                     </div>
                 </div>
 
-                <!-- Live Preview & Export Action Box -->
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
                     <div class="flex justify-between items-center pb-2 border-b">
                         <h3 class="font-bold text-xs text-slate-800 flex items-center">
                             <i class="fa-solid fa-eye text-emerald-600 ml-1.5"></i> پیش‌نمایش زنده پوستر در برنامه
                         </h3>
-                        <span class="text-[10px] text-slate-500 font-mono">1200 x 1600 px (Ultra HD)</span>
+                        <span class="text-[10px] text-slate-500 font-mono">1200 x 1600 px</span>
                     </div>
 
-                    <!-- Responsive Canvas Container -->
                     <div class="flex justify-center bg-slate-950 rounded-2xl p-2.5 shadow-inner border border-slate-800">
                         <canvas id="posterCanvas" width="1200" height="1600" class="w-full max-w-sm rounded-xl shadow-2xl border border-slate-800"></canvas>
                     </div>
@@ -505,7 +565,6 @@
                 </div>
             </div>
 
-            <!-- SUB-TAB 2: AI TEXT & CAPTION GENERATOR -->
             <div id="subsec-text" class="hidden space-y-4">
                 <div class="bg-gradient-to-r from-purple-600 to-indigo-700 text-white p-4 rounded-2xl shadow-sm">
                     <div class="flex items-center space-x-3 space-x-reverse">
@@ -564,7 +623,7 @@
             </div>
         </section>
 
-        <!-- TAB 6: ARCHIVE & SEARCH -->
+        <!-- TAB 7: ARCHIVE & SEARCH -->
         <section id="sec-history" class="hidden space-y-4">
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 space-y-3">
                 <div class="flex justify-between items-center pb-2 border-b">
@@ -585,27 +644,31 @@
     <!-- Bottom Navigation Bar -->
     <nav class="ios-glass border-t border-slate-200 fixed bottom-0 left-0 right-0 z-50 px-1 py-1.5">
         <div class="max-w-lg mx-auto flex justify-around items-center text-[10px]">
-            <button onclick="switchTab('invoiced')" id="nav-invoiced" class="nav-item active flex flex-col items-center py-1 px-1.5 text-slate-400 hover:text-blue-600 transition">
+            <button onclick="switchTab('invoiced')" id="nav-invoiced" class="nav-item active flex flex-col items-center py-1 px-1 text-slate-400 hover:text-blue-600 transition">
                 <i class="fa-solid fa-camera text-base mb-1"></i>
                 <span>ورود فاکتور</span>
             </button>
-            <button onclick="switchTab('inbound')" id="nav-inbound" class="nav-item flex flex-col items-center py-1 px-1.5 text-slate-400 hover:text-blue-600 transition">
+            <button onclick="switchTab('inbound')" id="nav-inbound" class="nav-item flex flex-col items-center py-1 px-1 text-slate-400 hover:text-blue-600 transition">
                 <i class="fa-solid fa-truck-ramp-box text-base mb-1"></i>
                 <span>ورود دستی</span>
             </button>
-            <button onclick="switchTab('outbound')" id="nav-outbound" class="nav-item flex flex-col items-center py-1 px-1.5 text-slate-400 hover:text-rose-600 transition">
+            <button onclick="switchTab('outbound')" id="nav-outbound" class="nav-item flex flex-col items-center py-1 px-1 text-slate-400 hover:text-rose-600 transition">
                 <i class="fa-solid fa-truck-arrow-right text-base mb-1"></i>
                 <span>خروج بار</span>
             </button>
-            <button onclick="switchTab('reports')" id="nav-reports" class="nav-item flex flex-col items-center py-1 px-1.5 text-slate-400 hover:text-blue-600 transition">
+            <button onclick="switchTab('attendance')" id="nav-attendance" class="nav-item flex flex-col items-center py-1 px-1 text-slate-400 hover:text-indigo-600 transition">
+                <i class="fa-solid fa-user-clock text-base mb-1"></i>
+                <span>حضور‌ غیاب</span>
+            </button>
+            <button onclick="switchTab('reports')" id="nav-reports" class="nav-item flex flex-col items-center py-1 px-1 text-slate-400 hover:text-blue-600 transition">
                 <i class="fa-solid fa-chart-line text-base mb-1"></i>
                 <span>گزارشات</span>
             </button>
-            <button onclick="switchTab('content')" id="nav-content" class="nav-item flex flex-col items-center py-1 px-1.5 text-slate-400 hover:text-blue-600 transition">
+            <button onclick="switchTab('content')" id="nav-content" class="nav-item flex flex-col items-center py-1 px-1 text-slate-400 hover:text-blue-600 transition">
                 <i class="fa-solid fa-wand-magic-sparkles text-base mb-1"></i>
                 <span>محتوا</span>
             </button>
-            <button onclick="switchTab('history')" id="nav-history" class="nav-item flex flex-col items-center py-1 px-1.5 text-slate-400 hover:text-blue-600 transition">
+            <button onclick="switchTab('history')" id="nav-history" class="nav-item flex flex-col items-center py-1 px-1 text-slate-400 hover:text-blue-600 transition">
                 <i class="fa-solid fa-box-archive text-base mb-1"></i>
                 <span>بایگانی</span>
             </button>
@@ -718,26 +781,37 @@
         let currentInboundItems = [];
         let currentOutboundItems = [];
         let shipmentHistory = [];
+        let attendanceDB = {}; // Date -> Employee Attendance Record
         let selectedInvoiceImages = [];
         let posterCargoImageObj = null;
-        let posterTheme = 'gold'; // 'gold', 'red', 'blue'
+        let posterTheme = 'gold';
         let editingRecordId = null;
         let activeModalRecord = null;
         let db = null;
 
+        const employeeList = [
+            "حسن انگاشته",
+            "امیر محققی",
+            "علی صفاری",
+            "معید ابراهیمی"
+        ];
+
         // Initialize IndexedDB Storage
         function initDB() {
             return new Promise((resolve, reject) => {
-                const request = indexedDB.open('GPR_Warehouse_DB_v5', 1);
+                const request = indexedDB.open('GPR_Warehouse_DB_v6', 1);
                 request.onupgradeneeded = (e) => {
                     const database = e.target.result;
                     if (!database.objectStoreNames.contains('shipments')) {
                         database.createObjectStore('shipments', { keyPath: 'id' });
                     }
+                    if (!database.objectStoreNames.contains('attendance')) {
+                        database.createObjectStore('attendance', { keyPath: 'date' });
+                    }
                 };
                 request.onsuccess = (e) => {
                     db = e.target.result;
-                    loadShipmentsFromDB().then(resolve);
+                    Promise.all([loadShipmentsFromDB(), loadAttendanceFromDB()]).then(resolve);
                 };
                 request.onerror = (e) => reject(e);
             });
@@ -754,6 +828,21 @@
                     shipmentHistory.sort((a, b) => b.timestamp - a.timestamp);
                     renderHistoryList();
                     generateReport();
+                    resolve();
+                };
+            });
+        }
+
+        function loadAttendanceFromDB() {
+            return new Promise((resolve) => {
+                if (!db) return resolve();
+                const tx = db.transaction('attendance', 'readonly');
+                const store = tx.objectStore('attendance');
+                const req = store.getAll();
+                req.onsuccess = () => {
+                    const records = req.result || [];
+                    attendanceDB = {};
+                    records.forEach(r => { attendanceDB[r.date] = r.data; });
                     resolve();
                 };
             });
@@ -802,6 +891,11 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             initDB().then(() => {
+                // Set default attendance date to today
+                const todayIso = new Date().toISOString().split('T')[0];
+                document.getElementById('attDateInput').value = todayIso;
+                loadAttendanceForSelectedDate();
+                generateMonthlyAttendanceReport();
                 updatePosterCanvas();
             }).catch(console.error);
         });
@@ -811,7 +905,7 @@
             document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
             document.getElementById(`nav-${tabName}`).classList.add('active');
 
-            ['invoiced', 'inbound', 'outbound', 'reports', 'content', 'history'].forEach(t => {
+            ['invoiced', 'inbound', 'outbound', 'attendance', 'reports', 'content', 'history'].forEach(t => {
                 document.getElementById(`sec-${t}`).classList.add('hidden');
             });
 
@@ -821,6 +915,7 @@
             if (tabName === 'reports') generateReport();
             if (tabName === 'history') renderHistoryList();
             if (tabName === 'content') updatePosterCanvas();
+            if (tabName === 'attendance') loadAttendanceForSelectedDate();
         }
 
         // Sub-Tab Switcher inside Content Section
@@ -990,7 +1085,7 @@
             renderItemList(mode);
         }
 
-        // Native iOS Share Integration
+        // Native Share Sheet Integration
         async function shareViaiOS(mode) {
             const isOut = mode === 'outbound';
 
@@ -1171,7 +1266,161 @@
             }
         }
 
-        // Open Invoice / Shipment Details Modal
+        // ===============================================
+        // EMPLOYEES ATTENDANCE & TIMESHEET ENGINE
+        // ===============================================
+        function loadAttendanceForSelectedDate() {
+            const dateKey = document.getElementById('attDateInput').value;
+            const container = document.getElementById('attendanceEmployeesContainer');
+            if (!container) return;
+
+            const dayRecord = attendanceDB[dateKey] || {};
+
+            container.innerHTML = employeeList.map((empName) => {
+                const empData = dayRecord[empName] || { status: 'present', entryTime: '08:00', exitTime: '17:00' };
+
+                return `
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-xs text-slate-800 flex items-center">
+                            <i class="fa-solid fa-user text-blue-600 ml-1.5"></i> ${empName}
+                        </span>
+                        <select id="status_${empName}" onchange="toggleEmpTimeInputs('${empName}')" class="text-xs border border-slate-300 p-1.5 rounded-lg font-bold bg-white">
+                            <option value="present" ${empData.status === 'present' ? 'selected' : ''}>حاضر</option>
+                            <option value="leave" ${empData.status === 'leave' ? 'selected' : ''}>مرخصی</option>
+                            <option value="absent" ${empData.status === 'absent' ? 'selected' : ''}>غایب</option>
+                        </select>
+                    </div>
+
+                    <div id="timeBox_${empName}" class="grid grid-cols-2 gap-2 text-xs ${empData.status !== 'present' ? 'hidden' : ''}">
+                        <div>
+                            <span class="text-[10px] text-slate-500 block mb-0.5">ساعت ورود:</span>
+                            <input type="time" id="entry_${empName}" value="${empData.entryTime || '08:00'}" class="w-full border border-slate-300 p-1.5 rounded-lg bg-white font-mono">
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-500 block mb-0.5">ساعت خروج:</span>
+                            <input type="time" id="exit_${empName}" value="${empData.exitTime || '17:00'}" class="w-full border border-slate-300 p-1.5 rounded-lg bg-white font-mono">
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function toggleEmpTimeInputs(empName) {
+            const status = document.getElementById(`status_${empName}`).value;
+            const timeBox = document.getElementById(`timeBox_${empName}`);
+            if (status === 'present') {
+                timeBox.classList.remove('hidden');
+            } else {
+                timeBox.classList.add('hidden');
+            }
+        }
+
+        function saveTodayAttendance() {
+            const dateKey = document.getElementById('attDateInput').value;
+            if (!dateKey) {
+                showToast('لطفاً تاریخ را انتخاب کنید', 'error');
+                return;
+            }
+
+            const dayRecord = {};
+            employeeList.forEach(empName => {
+                const status = document.getElementById(`status_${empName}`).value;
+                const entryTime = document.getElementById(`entry_${empName}`).value;
+                const exitTime = document.getElementById(`exit_${empName}`).value;
+                dayRecord[empName] = { status, entryTime, exitTime };
+            });
+
+            attendanceDB[dateKey] = dayRecord;
+
+            if (db) {
+                const tx = db.transaction('attendance', 'readwrite');
+                const store = tx.objectStore('attendance');
+                store.put({ date: dateKey, data: dayRecord });
+            }
+
+            showToast(`حضور و غیاب تاریخ ${dateKey} ذخیره شد`);
+            generateMonthlyAttendanceReport();
+        }
+
+        function generateMonthlyAttendanceReport() {
+            const monthVal = parseInt(document.getElementById('attMonthSelect').value);
+            const container = document.getElementById('monthlyAttSummaryGrid');
+            if (!container) return;
+
+            const summary = {};
+            employeeList.forEach(emp => {
+                summary[emp] = { presentDays: 0, leaveDays: 0, absentDays: 0, totalHours: 0 };
+            });
+
+            Object.keys(attendanceDB).forEach(dateStr => {
+                const dayData = attendanceDB[dateStr];
+                employeeList.forEach(emp => {
+                    if (dayData[emp]) {
+                        const rec = dayData[emp];
+                        if (rec.status === 'present') {
+                            summary[emp].presentDays++;
+                            // Simple hour calc
+                            if (rec.entryTime && rec.exitTime) {
+                                const enH = parseInt(rec.entryTime.split(':')[0]);
+                                const exH = parseInt(rec.exitTime.split(':')[0]);
+                                if (exH > enH) summary[emp].totalHours += (exH - enH);
+                            }
+                        } else if (rec.status === 'leave') {
+                            summary[emp].leaveDays++;
+                        } else if (rec.status === 'absent') {
+                            summary[emp].absentDays++;
+                        }
+                    }
+                });
+            });
+
+            container.innerHTML = employeeList.map(emp => `
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span class="font-bold text-slate-800 block text-xs mb-1">${emp}</span>
+                    <div class="space-y-0.5 text-[11px] text-slate-600">
+                        <p>✅ کارکرد: <strong class="text-emerald-600">${summary[emp].presentDays} روز</strong> (${summary[emp].totalHours} ساعت)</p>
+                        <p>🟡 مرخصی: <strong class="text-amber-600">${summary[emp].leaveDays} روز</strong></p>
+                        <p>🔴 غیبت: <strong class="text-rose-600">${summary[emp].absentDays} روز</strong></p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function exportAttendanceToExcel() {
+            const monthName = document.getElementById('attMonthSelect').options[document.getElementById('attMonthSelect').selectedIndex].text;
+            const exportRows = [];
+
+            Object.keys(attendanceDB).forEach(dateStr => {
+                const dayData = attendanceDB[dateStr];
+                employeeList.forEach(emp => {
+                    if (dayData[emp]) {
+                        const r = dayData[emp];
+                        let statusFa = "حاضر";
+                        if (r.status === 'leave') statusFa = "مرخصی";
+                        if (r.status === 'absent') statusFa = "غایب";
+
+                        exportRows.push({
+                            'تاریخ': dateStr,
+                            'نام کارمند': emp,
+                            'وضعیت حضور': statusFa,
+                            'ساعت ورود': r.status === 'present' ? r.entryTime : '---',
+                            'ساعت خروج': r.status === 'present' ? r.exitTime : '---'
+                        });
+                    }
+                });
+            });
+
+            if (exportRows.length === 0) {
+                showToast('هنوز داده‌ای برای این ماه ثبت نشده است', 'error');
+                return;
+            }
+
+            downloadXLSX(exportRows, `حضور غیاب ${monthName}`, `گزارش_کارکرد_پرسنل_${monthName}.xlsx`);
+        }
+
+        // Open Invoice Details Modal
         function openDetailModal(id) {
             const rec = shipmentHistory.find(r => r.id === id);
             if (!rec) return;
@@ -1261,7 +1510,7 @@
             document.getElementById('imageModal').classList.remove('hidden');
         }
 
-        // Edit Existing Record
+        // Edit Record
         function editCurrentRecord() {
             if (!activeModalRecord) return;
 
@@ -1355,6 +1604,7 @@
             let excelRows = [];
 
             if (rec.type === 'invoiced') {
+                const imgList = rec.invoiceImageDataList || (rec.invoiceImageData ? [rec.invoiceImageData] : []);
                 excelRows.push({
                     'نوع محموله': 'ورود با فاکتور',
                     'شماره فاکتور': rec.id,
@@ -1363,7 +1613,7 @@
                     'تامین‌کننده': rec.supplier,
                     'برند': rec.brand,
                     'تعداد بسته': rec.packages,
-                    'تعداد عکس‌ها': (rec.invoiceImageDataList || []).length
+                    'عکس فاکتور / لینک تصویر': imgList.length > 0 ? imgList[0] : 'بدون تصویر'
                 });
             } else if (rec.type === 'outbound') {
                 (rec.items || []).forEach((item, idx) => {
@@ -1483,13 +1733,15 @@
             const exportRows = [];
             shipmentHistory.forEach(rec => {
                 if (rec.type === 'invoiced') {
+                    const imgList = rec.invoiceImageDataList || (rec.invoiceImageData ? [rec.invoiceImageData] : []);
                     exportRows.push({
                         'نوع تراکنش': 'ورود با فاکتور',
                         'کد/فاکتور': rec.id,
                         'تاریخ': rec.date,
                         'طرف حساب': rec.supplier,
                         'برند': rec.brand,
-                        'تعداد بسته': rec.packages
+                        'تعداد بسته': rec.packages,
+                        'عکس فاکتور / لینک تصویر': imgList.length > 0 ? imgList[0] : 'بدون تصویر'
                     });
                 } else if (rec.type === 'outbound') {
                     (rec.items || []).forEach(item => {
@@ -1501,7 +1753,8 @@
                             'تحویل دهنده': rec.issuer,
                             'برند': rec.brand,
                             'نام قطعه': item.name,
-                            'تعداد': `${item.qty} ${item.unit}`
+                            'تعداد': `${item.qty} ${item.unit}`,
+                            'عکس فاکتور / لینک تصویر': 'ثبت دستی (بدون تصویر)'
                         });
                     });
                 } else {
@@ -1513,7 +1766,8 @@
                             'فرستنده': rec.supplier,
                             'برند': rec.brand,
                             'نام قطعه': item.name,
-                            'تعداد': `${item.qty} ${item.unit}`
+                            'تعداد': `${item.qty} ${item.unit}`,
+                            'عکس فاکتور / لینک تصویر': 'ثبت دستی (بدون تصویر)'
                         });
                     });
                 }
@@ -1632,16 +1886,14 @@
             const width = canvas.width;   // 1200
             const height = canvas.height; // 1600
 
-            // Canvas Inputs
             const titleText = document.getElementById('posterTitleInput').value.trim() || "بار جدید رسید!";
             const brandText = document.getElementById('posterBrandInput').value.trim() || "یاتاقان و بغل یاتاقان گلدن";
             const vehiclesText = document.getElementById('posterVehiclesInput').value.trim();
             const footerText = document.getElementById('posterFooterInput').value.trim() || "در تمامی سایزها تکمیل موجودی شد";
 
-            // Theme Color Sets
-            let primaryColor = '#f59e0b'; // Gold
-            let bannerBg = '#dc2626';     // Red banner
-            let subTextColor = '#fde047';  // Yellow accent
+            let primaryColor = '#f59e0b';
+            let bannerBg = '#dc2626';
+            let subTextColor = '#fde047';
             let glowColor = 'rgba(245, 158, 11, 0.4)';
 
             if (posterTheme === 'red') {
@@ -1656,7 +1908,6 @@
                 glowColor = 'rgba(56, 189, 248, 0.4)';
             }
 
-            // 1. Dark Metallic / Studio Texture Background
             const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
             bgGrad.addColorStop(0, '#090d16');
             bgGrad.addColorStop(0.35, '#111827');
@@ -1665,7 +1916,6 @@
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, width, height);
 
-            // Subtle Background Grid Effect
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
             ctx.lineWidth = 1;
             for (let x = 0; x < width; x += 50) {
@@ -1675,7 +1925,6 @@
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
             }
 
-            // 2. Top Sleek Brand Badge
             ctx.shadowColor = glowColor;
             ctx.shadowBlur = 25;
             ctx.fillStyle = primaryColor;
@@ -1689,7 +1938,6 @@
             ctx.textAlign = 'center';
             ctx.fillText('GPR ONLINE', width/2, 85);
 
-            // 3. Giant Glowing Ribbon "بار جدید رسید!"
             ctx.shadowColor = 'rgba(220, 38, 38, 0.6)';
             ctx.shadowBlur = 30;
             ctx.fillStyle = bannerBg;
@@ -1702,12 +1950,10 @@
             ctx.font = 'black 50px Vazirmatn, sans-serif';
             ctx.fillText(titleText, width/2, 205);
 
-            // 4. Sub-title / Brand Name Text
             ctx.fillStyle = subTextColor;
             ctx.font = 'bold 40px Vazirmatn, sans-serif';
             ctx.fillText(brandText, width/2, 285);
 
-            // 5. Cargo Image Box (Left Center)
             const imgBoxX = 60;
             const imgBoxY = 330;
             const imgBoxW = 660;
@@ -1730,7 +1976,6 @@
                 ctx.roundRect(imgBoxX + 6, imgBoxY + 6, imgBoxW - 12, imgBoxH - 12, 24);
                 ctx.clip();
                 
-                // Aspect Ratio Cover Fill
                 const imgRatio = posterCargoImageObj.width / posterCargoImageObj.height;
                 const boxRatio = imgBoxW / imgBoxH;
                 let renderW, renderH, renderX, renderY;
@@ -1757,7 +2002,6 @@
                 ctx.fillText('(جهت قرارگیری روی پوستر عکس بگیرید)', imgBoxX + imgBoxW/2, imgBoxY + imgBoxH/2 + 25);
             }
 
-            // 6. Right Center Vehicles Table Box
             const vehBoxX = 750;
             const vehBoxY = 330;
             const vehBoxW = 390;
@@ -1771,7 +2015,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // Vehicles Box Header Title
             ctx.fillStyle = primaryColor;
             ctx.font = 'bold 26px Vazirmatn, sans-serif';
             ctx.fillText('مناسب برای خودروهای:', vehBoxX + vehBoxW/2, vehBoxY + 55);
@@ -1783,7 +2026,6 @@
             ctx.lineTo(vehBoxX + vehBoxW - 25, vehBoxY + 80);
             ctx.stroke();
 
-            // Vehicles List Items
             const vList = vehiclesText ? vehiclesText.split(',').map(v => v.trim()) : ["پژو ۴۰۵ - ۲۰۶", "پراید و تیبا", "سمند (EF7)", "ال ۹۰ و زانتیا", "نیسان و پیکان"];
             ctx.textAlign = 'right';
             ctx.font = 'bold 24px Vazirmatn, sans-serif';
@@ -1803,7 +2045,6 @@
                 curY += 68;
             });
 
-            // 7. Highlight Banner (Middle Bottom)
             ctx.textAlign = 'center';
             const midBoxY = 1120;
             ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
@@ -1818,7 +2059,6 @@
             ctx.font = 'black 44px Vazirmatn, sans-serif';
             ctx.fillText(footerText, width/2, midBoxY + 75);
 
-            // 8. Footer Section with Smartphone Vector & CTA Badges
             const ftY = 1280;
             ctx.fillStyle = '#030712';
             ctx.fillRect(0, ftY, width, height - ftY);
@@ -1830,7 +2070,6 @@
             ctx.lineTo(width, ftY);
             ctx.stroke();
 
-            // Draw Smartphone Graphics Frame on Left Footer
             const phoneX = 80;
             const phoneY = ftY + 30;
             const phoneW = 120;
@@ -1856,7 +2095,6 @@
             ctx.font = 'bold 12px Vazirmatn, sans-serif';
             ctx.fillText('ONLINE', phoneX + phoneW/2, phoneY + 130);
 
-            // Center Call to Action Text
             ctx.textAlign = 'right';
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 32px Vazirmatn, sans-serif';
@@ -1866,7 +2104,6 @@
             ctx.font = 'black 52px Vazirmatn, sans-serif';
             ctx.fillText('GPRONLINE.IR', width - 100, ftY + 150);
 
-            // Right Badges
             ctx.textAlign = 'center';
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 22px Vazirmatn, sans-serif';
@@ -1874,7 +2111,6 @@
             ctx.fillText('🛡️ ضمانت اصالت و کیفیت عالی', width - 260, ftY + 220);
         }
 
-        // FULLSCREEN LIGHTBOX PREVIEW FOR POSTER
         function openPosterLightbox() {
             const canvas = document.getElementById('posterCanvas');
             if (!canvas) return;
@@ -1885,7 +2121,6 @@
             document.getElementById('imageModal').classList.remove('hidden');
         }
 
-        // SAVE POSTER DIRECTLY TO IPHONE GALLERY VIA IOS SHARE SHEET
         async function savePosterToiOSGallery() {
             const canvas = document.getElementById('posterCanvas');
             if (!canvas) return;
@@ -1926,7 +2161,7 @@
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
-            showToast('تصویر پوستر آماده دانلود و ذخیره شد');
+            showToast('تصویر پوستر ذخیره شد');
         }
 
         // AI Social Content Creator
